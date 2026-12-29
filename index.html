@@ -69,6 +69,30 @@
         .level-banner-anim {
             animation: bannerSlide 2.6s ease-out forwards;
         }
+        /* Ko-fi 후원 버튼 스타일 */
+        .kofi-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ffdd57 0%, #ffb347 100%);
+            color: #4a2e00;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 3px 10px rgba(255, 179, 71, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .kofi-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 14px rgba(255, 179, 71, 0.5);
+        }
+        .kofi-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
     </style>
 </head>
 <body class="bg-gradient-to-b from-pink-100 via-sky-100 to-amber-50 min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-slate-800">
@@ -186,10 +210,21 @@
                         <button id="share-btn" type="button" class="game-btn w-full py-2.5 bg-gradient-to-r from-sky-400 to-indigo-400 hover:from-sky-500 hover:to-indigo-500 text-white font-black text-sm rounded-2xl shadow-md shadow-sky-400/25">
                             📋 내 점수 & 링크 복사하기
                         </button>
+                        <a id="kofiLink" href="https://ko-fi.com/jeanp48511" target="_blank" rel="noopener noreferrer" class="kofi-btn">
+                            ☕ 고양이에게 간식 사주기 (Ko-fi)
+                        </a>
                         <button id="restart-btn" type="button" class="game-btn w-full py-3 bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-cute text-xl rounded-2xl shadow-lg shadow-pink-400/30">
                             다시 날아보기 🐾
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- 좌측 하단 미니 플로팅 Ko-fi 아이콘 버튼 -->
+            <a id="kofiFloatBtn" href="https://ko-fi.com/jeanp48511" target="_blank" rel="noopener noreferrer" aria-label="Ko-fi" title="☕ Ko-fi" class="game-btn absolute bottom-3 left-3 z-20 w-9 h-9 rounded-full bg-white/75 hover:bg-amber-200/95 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-base">
+                ☕
+            </a>
+        </div>
                 </div>
             </div>
         </div>
@@ -534,6 +569,8 @@
                 const resultEmojiEl = document.getElementById('result-emoji');
                 const resultCommentEl = document.getElementById('result-comment');
                 const shareBtn = document.getElementById('share-btn');
+                const kofiLink = document.getElementById('kofiLink');
+                const kofiFloatBtn = document.getElementById('kofiFloatBtn');
                 const restartBtn = document.getElementById('restart-btn');
                 const footerGuideEl = document.getElementById('footer-guide');
 
@@ -572,6 +609,7 @@
                         newBest: '🎉 최고 기록 갱신!',
                         shareBtn: '📋 내 점수 & 링크 복사하기',
                         shareCopied: '✅ 복사 완료!',
+                        support: '☕ 고양이에게 간식 사주기 (Ko-fi)',
                         restartBtn: '다시 날아보기 🐾',
                         footerGuide: '10점: 무빙파이프 · 20점: 먹구름 · 30점: 빨간비행기<br>40점: 노을·기류 · 50점: 지그재그비행기 · 60점: 밤하늘·달빛',
                         windUp: '↑ 상승 기류',
@@ -620,6 +658,7 @@
                         newBest: '🎉 New Best Score!',
                         shareBtn: '📋 Copy Score & Link',
                         shareCopied: '✅ Copied!',
+                        support: '☕ Buy Cat a Treat (Ko-fi)',
                         restartBtn: 'Fly Again 🐾',
                         footerGuide: '10: Moving Pipes · 20: Storm Clouds · 30: Red Planes<br>40: Sunset & Wind · 50: Zigzag Planes · 60: Moonlight',
                         windUp: '↑ Updraft',
@@ -668,6 +707,7 @@
                         newBest: '🎉 ハイスコア更新！',
                         shareBtn: '📋 スコアとリンクをコピー',
                         shareCopied: '✅ コピーしました！',
+                        support: '☕ 猫ちゃんにおやつを贈る (Ko-fi)',
                         restartBtn: 'もう一回飛ぶ 🐾',
                         footerGuide: '10点: 動く土管 · 20点: 雨雲 · 30点: 赤い飛行機<br>40点: 夕焼け気流 · 50点: ジグザグ機 · 60点: 月夜の空',
                         windUp: '↑ 上昇気流',
@@ -716,6 +756,7 @@
                         newBest: '🎉 刷新最高分！',
                         shareBtn: '📋 复制分数和链接',
                         shareCopied: '✅ 已复制！',
+                        support: '☕ 给小猫买点小零食 (Ko-fi)',
                         restartBtn: '再飞一次 🐾',
                         footerGuide: '10分: 移动管道 · 20分: 乌云 · 30分: 红飞机<br>40分: 晚霞气流 · 50分: 曲线飞机 · 60分: 月夜',
                         windUp: '↑ 上升气流',
@@ -789,6 +830,11 @@
                     if (labelReachedEl) labelReachedEl.textContent = dict.labelReached;
                     if (newBestBadge) newBestBadge.textContent = dict.newBest;
                     if (shareBtn && !shareResetTimer) shareBtn.textContent = dict.shareBtn;
+                    if (kofiLink) kofiLink.textContent = dict.support;
+                    if (kofiFloatBtn) {
+                        kofiFloatBtn.title = dict.support;
+                        kofiFloatBtn.setAttribute('aria-label', dict.support);
+                    }
                     if (restartBtn) restartBtn.textContent = dict.restartBtn;
                     if (footerGuideEl) footerGuideEl.innerHTML = dict.footerGuide;
                     if (state === 'gameover' && resultCommentEl) {
