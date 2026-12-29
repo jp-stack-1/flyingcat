@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>하늘을 나는 고양이 (Flappy Cat)</title>
+    <title>Sky nyan</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 둥글고 귀여운 폰트 (Jua & Noto Sans KR) -->
@@ -105,8 +105,8 @@
             <div class="flex items-center gap-2 min-w-0">
                 <span class="text-2xl drop-shadow-sm shrink-0" aria-hidden="true">🐱</span>
                 <div class="min-w-0">
-                    <h1 id="header-title" class="font-cute text-lg sm:text-xl leading-none tracking-wide drop-shadow-sm truncate">하늘을 나는 고양이</h1>
-                    <p id="header-subtitle" class="text-[10px] text-white/90 font-bold mt-0.5 truncate">Flappy Cat</p>
+                    <h1 id="header-title" class="font-cute text-lg sm:text-xl leading-none tracking-wide drop-shadow-sm truncate">Sky nyan</h1>
+                    <p id="header-subtitle" class="text-[10px] text-white/90 font-bold mt-0.5 truncate">하늘을 나는 고양이</p>
                 </div>
             </div>
 
@@ -169,7 +169,7 @@
             <!-- 시작 대기 화면 오버레이 -->
             <div id="start-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-6 pointer-events-none z-10">
                 <div class="bg-white/88 backdrop-blur-sm rounded-3xl px-6 py-4 border-4 border-white shadow-xl text-center float-slow mt-32 pointer-events-auto">
-                    <div id="start-title" class="font-cute text-xl text-rose-500 mb-1">화면을 터치해서 날아보세요!</div>
+                    <div id="start-title" class="font-cute text-xl text-rose-500 mb-1">Sky nyan · 터치해서 날아보세요!</div>
                     <p class="text-xs font-bold text-slate-500 mb-3">
                         <span id="start-controls">클릭 · 터치 ·</span> <span class="bg-pink-100 text-rose-600 px-1.5 py-0.5 rounded-md">Space</span> / <span class="bg-pink-100 text-rose-600 px-1.5 py-0.5 rounded-md">↑</span>
                     </p>
@@ -184,7 +184,7 @@
             <div id="gameover-modal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 z-30">
                 <div class="pop-in bg-white rounded-3xl p-5 w-full max-w-[300px] text-center shadow-2xl border-4 border-pink-300">
                     <div id="result-emoji" class="text-5xl mb-1">😿</div>
-                    <h2 id="gameover-title" class="font-cute text-2xl text-slate-800">앗! 콩 부딪혔어요</h2>
+                    <h2 id="gameover-title" class="font-cute text-2xl text-slate-800">Sky nyan · 앗! 콩 부딪혔어요</h2>
                     <p id="result-comment" class="text-xs font-bold text-rose-500 mb-3">조금만 더 힘내볼까요?</p>
 
                     <div class="bg-pink-50 rounded-2xl p-3 mb-3 border-2 border-pink-100 grid grid-cols-3 gap-1 items-center">
@@ -224,9 +224,6 @@
             <a id="kofiFloatBtn" href="https://ko-fi.com/jeanp48511" target="_blank" rel="noopener noreferrer" aria-label="Ko-fi" title="☕ Ko-fi" class="game-btn absolute bottom-3 left-3 z-20 w-9 h-9 rounded-full bg-white/75 hover:bg-amber-200/95 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-base">
                 ☕
             </a>
-        </div>
-                </div>
-            </div>
         </div>
 
         <!-- 하단 난이도 안내 바 -->
@@ -590,19 +587,19 @@
                  */
                 const I18N = {
                     ko: {
-                        docTitle: '하늘을 나는 고양이 (Flappy Cat)',
-                        headerTitle: '하늘을 나는 고양이',
-                        headerSubtitle: 'Flappy Cat',
+                        docTitle: 'Sky nyan',
+                        headerTitle: 'Sky nyan',
+                        headerSubtitle: '하늘을 나는 고양이',
                         hudBestLabel: 'BEST',
                         bgmOn: 'BGM ON',
                         bgmOff: 'BGM OFF',
                         sfxOn: 'SFX ON',
                         sfxOff: 'SFX OFF',
-                        startTitle: '화면을 터치해서 날아보세요!',
+                        startTitle: 'Sky nyan · 터치해서 날아보세요!',
                         startControls: '클릭 · 터치 ·',
                         startBtn: '시작하기 🐾',
                         startBgmHint: '🎵 첫 터치 시 동요 BGM이 시작돼요',
-                        gameoverTitle: '앗! 콩 부딪혔어요',
+                        gameoverTitle: 'Sky nyan · 앗! 콩 부딪혔어요',
                         labelScore: '점수',
                         labelBest: '최고',
                         labelReached: '도달',
@@ -632,26 +629,26 @@
                             0: '야옹~ 다시 한번 날아볼까요?'
                         },
                         shareText: (s, lv, best, url) => [
-                            `🐱 하늘을 나는 고양이 (Flappy Cat) 기록`,
+                            `🐱 Sky nyan 기록`,
                             `점수: ${s}점 · 도달 레벨: Lv.${lv} (최고: ${best}점)`,
                             `무빙 파이프, 기류, 지그재그 비행기, 밤하늘 달빛 시야에 도전해 보세요!`,
                             `👉 ${url}`
                         ].join('\n')
                     },
                     en: {
-                        docTitle: 'Flappy Cat',
-                        headerTitle: 'Flappy Cat',
+                        docTitle: 'Sky nyan',
+                        headerTitle: 'Sky nyan',
                         headerSubtitle: 'Sky Adventure',
                         hudBestLabel: 'BEST',
                         bgmOn: 'BGM ON',
                         bgmOff: 'BGM OFF',
                         sfxOn: 'SFX ON',
                         sfxOff: 'SFX OFF',
-                        startTitle: 'Tap to Fly!',
+                        startTitle: 'Sky nyan · Tap to Fly!',
                         startControls: 'Click · Tap ·',
                         startBtn: 'Start Flying 🐾',
                         startBgmHint: '🎵 Music starts on first tap',
-                        gameoverTitle: 'Oops! Bonked!',
+                        gameoverTitle: 'Sky nyan · Oops! Bonked!',
                         labelScore: 'Score',
                         labelBest: 'Best',
                         labelReached: 'Level',
@@ -681,26 +678,26 @@
                             0: 'Meow~ Wanna try again?'
                         },
                         shareText: (s, lv, best, url) => [
-                            `🐱 Flappy Cat Score`,
+                            `🐱 Sky nyan Score`,
                             `Score: ${s} · Level: Lv.${lv} (Best: ${best})`,
                             `Can you beat the moving pipes, wind, and moonlit night?`,
                             `👉 ${url}`
                         ].join('\n')
                     },
                     ja: {
-                        docTitle: '空飛ぶねこ (Flappy Cat)',
-                        headerTitle: '空飛ぶねこ',
-                        headerSubtitle: 'Flappy Cat',
+                        docTitle: 'Sky nyan',
+                        headerTitle: 'Sky nyan',
+                        headerSubtitle: '空飛ぶねこ',
                         hudBestLabel: 'BEST',
                         bgmOn: 'BGM ON',
                         bgmOff: 'BGM OFF',
                         sfxOn: 'SFX ON',
                         sfxOff: 'SFX OFF',
-                        startTitle: '画面をタップして飛ぼう！',
+                        startTitle: 'Sky nyan · タップして飛ぼう！',
                         startControls: 'クリック · タップ ·',
                         startBtn: 'スタート 🐾',
                         startBgmHint: '🎵 最初のタップでBGMが流れます',
-                        gameoverTitle: 'あっ！ぶつかっちゃった',
+                        gameoverTitle: 'Sky nyan · ぶつかっちゃった',
                         labelScore: 'スコア',
                         labelBest: 'ベスト',
                         labelReached: '到達',
@@ -730,26 +727,26 @@
                             0: 'ニャ〜ん、もう一回挑戦する？'
                         },
                         shareText: (s, lv, best, url) => [
-                            `🐱 空飛ぶねこ (Flappy Cat) 記録`,
+                            `🐱 Sky nyan 記録`,
                             `スコア: ${s}点 · 到達: Lv.${lv} (ベスト: ${best}点)`,
                             `動く土管や気流、月夜の空に挑戦してみてね！`,
                             `👉 ${url}`
                         ].join('\n')
                     },
                     zh: {
-                        docTitle: '飞天小猫 (Flappy Cat)',
-                        headerTitle: '飞天小猫',
-                        headerSubtitle: 'Flappy Cat',
+                        docTitle: 'Sky nyan',
+                        headerTitle: 'Sky nyan',
+                        headerSubtitle: '飞天小猫',
                         hudBestLabel: 'BEST',
                         bgmOn: 'BGM ON',
                         bgmOff: 'BGM OFF',
                         sfxOn: 'SFX ON',
                         sfxOff: 'SFX OFF',
-                        startTitle: '点击屏幕开始飞翔！',
+                        startTitle: 'Sky nyan · 点击屏幕飞翔！',
                         startControls: '点击 · 触摸 ·',
                         startBtn: '开始飞翔 🐾',
                         startBgmHint: '🎵 首次点击将播放背景音乐',
-                        gameoverTitle: '哎呀！撞到啦',
+                        gameoverTitle: 'Sky nyan · 哎呀！撞到啦',
                         labelScore: '得分',
                         labelBest: '最高',
                         labelReached: '等级',
@@ -779,7 +776,7 @@
                             0: '喵~ 再来试一次吧？'
                         },
                         shareText: (s, lv, best, url) => [
-                            `🐱 飞天小猫 (Flappy Cat) 战绩`,
+                            `🐱 Sky nyan 战绩`,
                             `得分: ${s}分 · 等级: Lv.${lv} (最高: ${best}分)`,
                             `快来挑战移动管道、气流与月夜视野吧！`,
                             `👉 ${url}`
@@ -2087,7 +2084,7 @@
                 resizeCanvas();
                 requestAnimationFrame(loop);
             } catch (err) {
-                console.error('Flappy Cat init error:', err);
+                console.error('Sky nyan init error:', err);
             }
         });
     </script>
