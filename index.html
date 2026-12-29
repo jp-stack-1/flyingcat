@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>하늘을 나는 고양이 (Flappy Cat)</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 귀여운 둥근 한글 폰트 (Jua & Noto Sans KR) -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-cute {
+            font-family: 'Jua', 'Noto Sans KR', sans-serif;
+        }
+        .game-btn {
+            transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(2px) scale(0.98);
+        }
+        #canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 520px;
+            max-height: 76vh;
+        }
+        @media (max-height: 680px) {
+            #canvas-wrapper {
+                height: 430px;
+            }
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: manipulation;
+            will-change: transform;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        @keyframes popBadge {
+            0% { transform: scale(0.6); opacity: 0; }
+            60% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popBadge 0.35s ease-out forwards;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-slow {
+            animation: floatSlow 2.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-sky-200 via-pink-100 to-amber-100 min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-slate-800">
+
+    <!-- 메인 게임 카드 -->
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-white flex flex-col">
+
+        <!-- 상단 헤더 & BGM/효과음 토글 바 -->
+        <header class="bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 text-white px-3.5 py-2.5 flex items-center justify-between shadow-md z-10">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl drop-shadow-sm" aria-hidden="true">🐱</span>
+                <div>
+                    <h1 class="font-cute text-lg sm:text-xl leading-none tracking-wide drop-shadow-sm">하늘을 나는 고양이</h1>
+                    <p class="text-[10px] text-white/90 font-bold mt-0.5">파닥파닥 구름 위 산책</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <!-- BGM ON / OFF 토글 버튼 -->
+                <button id="bgm-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 border border-white/40 shadow-sm" title="배경음악 켜기/끄기">
+                    <span id="bgm-icon">🎵</span>
+                    <span id="bgm-label">BGM ON</span>
+                </button>
+
+                <!-- 효과음 음소거 토글 버튼 -->
+                <button id="sfx-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm p-1.5 rounded-xl text-white border border-white/40 shadow-sm" title="효과음 켜기/끄기" aria-label="효과음 토글">
+                    <svg id="icon-sfx-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"></path>
+                    </svg>
+                    <svg id="icon-sfx-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- 캔버스 게임 영역 -->
+        <div id="canvas-wrapper" class="relative w-full overflow-hidden bg-sky-200 cursor-pointer">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- 상단 실시간 점수 & 최고 기록 & FPS 배지 오버레이 -->
+            <div class="absolute top-3 left-0 right-0 px-3.5 flex items-start justify-between pointer-events-none z-10">
+                <div class="bg-white/75 backdrop-blur-sm px-3 py-1 rounded-2xl border-2 border-white shadow-sm">
+                    <div class="text-[10px] font-black text-rose-500 leading-none">BEST</div>
+                    <div id="hud-best" class="font-cute text-lg text-slate-800 leading-tight">0</div>
+                </div>
+
+                <div id="hud-score" class="font-cute text-5xl text-white drop-shadow-[0_3px_0_rgba(148,163,184,0.75)]" style="-webkit-text-stroke: 2px #f472b6;">
+                    0
+                </div>
+
+                <!-- 조용하고 깔끔한 소형 FPS 배지 -->
+                <div id="hud-fps" class="bg-slate-900/35 backdrop-blur-sm text-white/90 text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/25 tabular-nums tracking-tight">
+                    -- FPS
+                </div>
+            </div>
+
+            <!-- 시작 대기 화면 오버레이 -->
+            <div id="start-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-6 pointer-events-none z-10">
+                <div class="bg-white/80 backdrop-blur-sm rounded-3xl px-6 py-4 border-4 border-white shadow-xl text-center float-slow mt-28">
+                    <div class="font-cute text-xl text-rose-500 mb-1">화면을 터치해서 날아보세요!</div>
+                    <p class="text-xs font-bold text-slate-500">
+                        클릭 · 터치 · <span class="bg-pink-100 text-rose-600 px-1.5 py-0.5 rounded-md">Space</span> / <span class="bg-pink-100 text-rose-600 px-1.5 py-0.5 rounded-md">↑</span>
+                    </p>
+                    <p class="text-[11px] font-bold text-amber-500 mt-2">🎵 첫 터치 시 동요 BGM이 재생돼요</p>
+                </div>
+            </div>
+
+            <!-- 게임 오버 결과 모달 -->
+            <div id="gameover-modal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+                <div class="pop-in bg-white rounded-3xl p-5 w-full max-w-[290px] text-center shadow-2xl border-4 border-pink-300">
+                    <div id="result-emoji" class="text-5xl mb-1">😿</div>
+                    <h2 class="font-cute text-2xl text-slate-800">앗! 콩 부딪혔어요</h2>
+                    <p id="result-comment" class="text-xs font-bold text-rose-500 mb-3">조금만 더 힘내볼까요?</p>
+
+                    <div class="bg-pink-50 rounded-2xl p-3.5 mb-3.5 border-2 border-pink-100 flex items-center justify-around">
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-500">이번 점수</div>
+                            <div id="final-score" class="font-cute text-3xl text-rose-500">0</div>
+                        </div>
+                        <div class="w-0.5 h-10 bg-pink-200 rounded-full"></div>
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-500">최고 기록</div>
+                            <div id="final-best" class="font-cute text-3xl text-amber-500">0</div>
+                        </div>
+                    </div>
+
+                    <div id="new-best-badge" class="hidden mb-3 inline-block bg-amber-300 text-amber-950 text-xs font-black px-3 py-1 rounded-full animate-bounce">
+                        🎉 최고 기록 갱신!
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <button id="share-btn" type="button" class="game-btn w-full py-2.5 bg-gradient-to-r from-sky-400 to-indigo-400 hover:from-sky-500 hover:to-indigo-500 text-white font-black text-sm rounded-2xl shadow-md shadow-sky-400/25">
+                            📋 내 점수 & 링크 복사하기
+                        </button>
+                        <button id="restart-btn" type="button" class="game-btn w-full py-3 bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-cute text-xl rounded-2xl shadow-lg shadow-pink-400/30">
+                            다시 날아보기 🐾
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 하단 간단 안내 바 -->
+        <footer class="bg-pink-50/90 border-t border-pink-100 px-4 py-2 text-center">
+            <p class="text-[11px] font-bold text-slate-500">
+                🎵 오리지널 동요 BGM · <span class="text-rose-500">120Hz 고정 물리 보간</span> 적용
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                /**
+                 * ==========================================================
+                 * 1. 오리지널 동요 스타일 BGM + 야옹 효과음 매니저 (Web Audio API)
+                 *    - 오르골/글로켄슈필(Sine) + 플루트(Triangle) 8마디 루프
+                 * ==========================================================
+                 */
+                class AudioManager {
+                    constructor() {
+                        this.ctx = null;
+                        this.bgmMaster = null;
+                        this.sfxMaster = null;
+
+                        this.bgmEnabled = true;
+                        this.sfxEnabled = true;
+                        this.unlocked = false;
+
+                        this.isGameOver = false;
+                        this.normalBgmVol = 0.28;
+                        this.softBgmVol = 0.085;
+
+                        this.schedulerTimer = null;
+                        this.stepIndex = 0;
+                        this.nextNoteTime = 0;
+                        this.tempo = 112;
+                        this.beatDur = 60 / this.tempo;
+                        this.eighthDur = this.beatDur / 2;
+
+                        this.N = {
+                            R: 0,
+                            C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+                            C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+                            C6: 1046.50
+                        };
+
+                        // 8마디 오리지널 '하늘을 날아가는 고양이' 동요 멜로디
+                        this.melody = [
+                            [this.N.E5, 1], [this.N.G5, 1], [this.N.C6, 2], [this.N.B5, 1], [this.N.A5, 1], [this.N.G5, 2],
+                            [this.N.F5, 1], [this.N.E5, 1], [this.N.D5, 2], [this.N.G5, 2], [this.N.R, 2],
+                            [this.N.E5, 1], [this.N.F5, 1], [this.N.G5, 2], [this.N.A5, 1], [this.N.G5, 1], [this.N.E5, 2],
+                            [this.N.D5, 1], [this.N.C5, 1], [this.N.D5, 2], [this.N.R, 4],
+                            [this.N.A5, 1], [this.N.G5, 1], [this.N.F5, 2], [this.N.C6, 2], [this.N.A5, 2],
+                            [this.N.G5, 1], [this.N.F5, 1], [this.N.E5, 2], [this.N.G5, 2], [this.N.E5, 2],
+                            [this.N.F5, 1], [this.N.G5, 1], [this.N.A5, 2], [this.N.G5, 1], [this.N.F5, 1], [this.N.E5, 2],
+                            [this.N.D5, 2], [this.N.G5, 2], [this.N.C5, 3], [this.N.R, 1]
+                        ];
+
+                        this.chords = [
+                            [this.N.C4, this.N.E4, this.N.G4],
+                            [this.N.G4, this.N.B4, this.N.D5],
+                            [this.N.C4, this.N.E4, this.N.G4],
+                            [this.N.G4, this.N.B4, this.N.D4],
+                            [this.N.F4, this.N.A4, this.N.C5],
+                            [this.N.C4, this.N.E4, this.N.G4],
+                            [this.N.F4, this.N.A4, this.N.D5],
+                            [this.N.C4, this.N.E4, this.N.G4]
+                        ];
+
+                        this.timeline = [];
+                        this.melody.forEach(([freq, dur]) => {
+                            this.timeline.push({ freq, dur });
+                            for (let i = 1; i < dur; i++) {
+                                this.timeline.push(null);
+                            }
+                        });
+                    }
+
+                    unlock() {
+                        try {
+                            if (!this.ctx) {
+                                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                                if (!AudioCtx) return;
+                                this.ctx = new AudioCtx();
+
+                                this.bgmMaster = this.ctx.createGain();
+                                this.bgmMaster.gain.value = this.bgmEnabled ? (this.isGameOver ? this.softBgmVol : this.normalBgmVol) : 0;
+                                this.bgmMaster.connect(this.ctx.destination);
+
+                                this.sfxMaster = this.ctx.createGain();
+                                this.sfxMaster.gain.value = this.sfxEnabled ? 1 : 0;
+                                this.sfxMaster.connect(this.ctx.destination);
+                            }
+
+                            if (this.ctx.state === 'suspended') {
+                                this.ctx.resume().catch(() => {});
+                            }
+
+                            if (!this.unlocked) {
+                                this.unlocked = true;
+                                if (this.bgmEnabled) {
+                                    this.startBgmLoop();
+                                }
+                            }
+                        } catch (e) {}
+                    }
+
+                    startBgmLoop() {
+                        if (!this.ctx || this.schedulerTimer) return;
+                        this.nextNoteTime = this.ctx.currentTime + 0.08;
+                        this.schedulerTimer = setInterval(() => this.schedule(), 40);
+                    }
+
+                    stopBgmLoop() {
+                        if (this.schedulerTimer) {
+                            clearInterval(this.schedulerTimer);
+                            this.schedulerTimer = null;
+                        }
+                    }
+
+                    schedule() {
+                        if (!this.ctx || !this.bgmEnabled) return;
+                        const lookAhead = 0.14;
+
+                        while (this.nextNoteTime < this.ctx.currentTime + lookAhead) {
+                            const totalSteps = this.timeline.length;
+                            const idx = this.stepIndex % totalSteps;
+                            const t = this.nextNoteTime;
+
+                            const note = this.timeline[idx];
+                            if (note && note.freq > 0) {
+                                this.playMusicBoxNote(note.freq, t, note.dur * this.eighthDur);
+                            }
+
+                            const barIndex = Math.floor(idx / 8) % this.chords.length;
+                            const stepInBar = idx % 8;
+                            const chord = this.chords[barIndex];
+
+                            if (stepInBar === 0 || stepInBar === 4) {
+                                this.playWarmChordTone(chord[0] * 0.5, t, this.beatDur * 1.8, 0.16);
+                            }
+                            if (stepInBar % 2 === 1) {
+                                const arpFreq = chord[(stepInBar - 1) / 2 % chord.length];
+                                this.playWarmChordTone(arpFreq, t, this.eighthDur * 2.2, 0.075);
+                            }
+
+                            this.nextNoteTime += this.eighthDur;
+                            this.stepIndex++;
+                        }
+                    }
+
+                    playMusicBoxNote(freq, startTime, duration) {
+                        try {
+                            const osc1 = this.ctx.createOscillator();
+                            const gain1 = this.ctx.createGain();
+                            osc1.type = 'sine';
+                            osc1.frequency.setValueAtTime(freq, startTime);
+
+                            gain1.gain.setValueAtTime(0.0001, startTime);
+                            gain1.gain.linearRampToValueAtTime(0.32, startTime + 0.015);
+                            gain1.gain.exponentialRampToValueAtTime(0.001, startTime + Math.max(duration * 1.15, 0.25));
+
+                            osc1.connect(gain1);
+                            gain1.connect(this.bgmMaster);
+                            osc1.start(startTime);
+                            osc1.stop(startTime + Math.max(duration * 1.2, 0.28));
+
+                            const osc2 = this.ctx.createOscillator();
+                            const gain2 = this.ctx.createGain();
+                            osc2.type = 'triangle';
+                            osc2.frequency.setValueAtTime(freq, startTime);
+
+                            gain2.gain.setValueAtTime(0.0001, startTime);
+                            gain2.gain.linearRampToValueAtTime(0.11, startTime + 0.04);
+                            gain2.gain.exponentialRampToValueAtTime(0.001, startTime + Math.max(duration * 0.95, 0.2));
+
+                            osc2.connect(gain2);
+                            gain2.connect(this.bgmMaster);
+                            osc2.start(startTime);
+                            osc2.stop(startTime + Math.max(duration, 0.22));
+                        } catch (e) {}
+                    }
+
+                    playWarmChordTone(freq, startTime, duration, peakGain) {
+                        try {
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, startTime);
+
+                            gain.gain.setValueAtTime(0.0001, startTime);
+                            gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.03);
+                            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                            osc.connect(gain);
+                            gain.connect(this.bgmMaster);
+                            osc.start(startTime);
+                            osc.stop(startTime + duration + 0.04);
+                        } catch (e) {}
+                    }
+
+                    setGameOverState(isOver) {
+                        this.isGameOver = isOver;
+                        if (!this.ctx || !this.bgmMaster) return;
+                        const t = this.ctx.currentTime;
+                        const targetVol = this.bgmEnabled ? (isOver ? this.softBgmVol : this.normalBgmVol) : 0;
+                        this.bgmMaster.gain.cancelScheduledValues(t);
+                        this.bgmMaster.gain.setTargetAtTime(targetVol, t, 0.25);
+                    }
+
+                    toggleBgm() {
+                        this.unlock();
+                        this.bgmEnabled = !this.bgmEnabled;
+                        if (this.bgmMaster && this.ctx) {
+                            const t = this.ctx.currentTime;
+                            const targetVol = this.bgmEnabled ? (this.isGameOver ? this.softBgmVol : this.normalBgmVol) : 0;
+                            this.bgmMaster.gain.cancelScheduledValues(t);
+                            this.bgmMaster.gain.setTargetAtTime(targetVol, t, 0.12);
+                        }
+                        if (this.bgmEnabled) {
+                            this.startBgmLoop();
+                        } else {
+                            this.stopBgmLoop();
+                        }
+                        return this.bgmEnabled;
+                    }
+
+                    toggleSfx() {
+                        this.unlock();
+                        this.sfxEnabled = !this.sfxEnabled;
+                        if (this.sfxMaster && this.ctx) {
+                            this.sfxMaster.gain.value = this.sfxEnabled ? 1 : 0;
+                        }
+                        return this.sfxEnabled;
+                    }
+
+                    playJump() {
+                        if (!this.sfxEnabled || !this.ctx) return;
+                        try {
+                            const t = this.ctx.currentTime;
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(520, t);
+                            osc.frequency.exponentialRampToValueAtTime(840, t + 0.08);
+                            osc.frequency.exponentialRampToValueAtTime(640, t + 0.16);
+
+                            gain.gain.setValueAtTime(0.001, t);
+                            gain.gain.linearRampToValueAtTime(0.22, t + 0.025);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+
+                            osc.connect(gain);
+                            gain.connect(this.sfxMaster);
+                            osc.start(t);
+                            osc.stop(t + 0.19);
+                        } catch (e) {}
+                    }
+
+                    playScore() {
+                        if (!this.sfxEnabled || !this.ctx) return;
+                        try {
+                            const t = this.ctx.currentTime;
+                            [783.99, 1046.50].forEach((freq, i) => {
+                                const osc = this.ctx.createOscillator();
+                                const gain = this.ctx.createGain();
+                                osc.type = 'sine';
+                                osc.frequency.setValueAtTime(freq, t + i * 0.06);
+                                gain.gain.setValueAtTime(0.16, t + i * 0.06);
+                                gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.18);
+                                osc.connect(gain);
+                                gain.connect(this.sfxMaster);
+                                osc.start(t + i * 0.06);
+                                osc.stop(t + i * 0.06 + 0.19);
+                            });
+                        } catch (e) {}
+                    }
+
+                    playHit() {
+                        if (!this.sfxEnabled || !this.ctx) return;
+                        try {
+                            const t = this.ctx.currentTime;
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            osc.type = 'sawtooth';
+                            osc.frequency.setValueAtTime(220, t);
+                            osc.frequency.exponentialRampToValueAtTime(75, t + 0.18);
+                            gain.gain.setValueAtTime(0.18, t);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                            osc.connect(gain);
+                            gain.connect(this.sfxMaster);
+                            osc.start(t);
+                            osc.stop(t + 0.23);
+                        } catch (e) {}
+                    }
+                }
+
+                /**
+                 * ==========================================================
+                 * 2. DOM 참조 및 고성능 캔버스 컨텍스트 설정
+                 * ==========================================================
+                 */
+                const canvas = document.getElementById('gameCanvas');
+                // 고주사율 저지연 렌더링을 위한 { alpha: false, desynchronized: true } 옵션
+                const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
+                const wrapper = document.getElementById('canvas-wrapper');
+
+                const hudScoreEl = document.getElementById('hud-score');
+                const hudBestEl = document.getElementById('hud-best');
+                const hudFpsEl = document.getElementById('hud-fps');
+                const startOverlay = document.getElementById('start-overlay');
+                const gameoverModal = document.getElementById('gameover-modal');
+                const finalScoreEl = document.getElementById('final-score');
+                const finalBestEl = document.getElementById('final-best');
+                const newBestBadge = document.getElementById('new-best-badge');
+                const resultEmojiEl = document.getElementById('result-emoji');
+                const resultCommentEl = document.getElementById('result-comment');
+                const shareBtn = document.getElementById('share-btn');
+                const restartBtn = document.getElementById('restart-btn');
+
+                const bgmBtn = document.getElementById('bgm-btn');
+                const bgmIcon = document.getElementById('bgm-icon');
+                const bgmLabel = document.getElementById('bgm-label');
+                const sfxBtn = document.getElementById('sfx-btn');
+                const iconSfxOn = document.getElementById('icon-sfx-on');
+                const iconSfxOff = document.getElementById('icon-sfx-off');
+
+                const audio = new AudioManager();
+
+                let viewW = 400;
+                let viewH = 520;
+                const GROUND_H = 74;
+
+                // Fixed Timestep (120Hz 고정 물리 누적기) 파라미터
+                const FIXED_DT = 1 / 120;
+                const MAX_FRAME_DT = 0.05;
+                let accumulator = 0;
+
+                // FPS 측정 변수
+                let fpsFrames = 0;
+                let fpsTimer = 0;
+
+                // 물리 상수
+                const GRAVITY = 1280;
+                const JUMP_VEL = -385;
+                const PIPE_SPEED = 168;
+                const PIPE_WIDTH = 62;
+                const PIPE_GAP = 148;
+                const PIPE_INTERVAL = 1.68;
+
+                // 게임 상태
+                let state = 'ready'; // 'ready' | 'playing' | 'gameover'
+                let score = 0;
+                let bestScore = getBestScore();
+                let pipeTimer = 0;
+                let lastTime = 0;
+                let worldTime = 0;
+                let prevWorldTime = 0;
+                let shareResetTimer = null;
+
+                // 캐싱된 정적 배경 리소스 (리사이즈 시에만 재생성)
+                let cachedSkyGrad = null;
+                let cachedHillPath = null;
+
+                // 고양이 상태 (보간용 prev* 필드 포함)
+                const cat = {
+                    x: 110,
+                    y: 220,
+                    prevY: 220,
+                    r: 18,
+                    vy: 0,
+                    angle: 0,
+                    prevAngle: 0,
+                    wingPhase: 0,
+                    prevWingPhase: 0,
+                    tailPhase: 0,
+                    prevTailPhase: 0,
+                    hurt: false
+                };
+
+                let pipes = [];
+                let clouds = [];
+                let sparkles = [];
+
+                function initClouds() {
+                    clouds = [
+                        { x: 40,  prevX: 40,  y: 78,  s: 1.0,  speed: 18 },
+                        { x: 210, prevX: 210, y: 120, s: 0.78, speed: 13 },
+                        { x: 340, prevX: 340, y: 65,  s: 1.15, speed: 22 },
+                        { x: 480, prevX: 480, y: 145, s: 0.85, speed: 15 }
+                    ];
+                }
+
+                /**
+                 * ==========================================================
+                 * 3. localStorage 최고 기록 & 클립보드 공유 기능
+                 * ==========================================================
+                 */
+                function getBestScore() {
+                    try {
+                        const v = parseInt(localStorage.getItem('flappy_cat_best'), 10);
+                        return Number.isNaN(v) ? 0 : v;
+                    } catch (e) {
+                        return 0;
+                    }
+                }
+
+                function saveBestScore(val) {
+                    try {
+                        localStorage.setItem('flappy_cat_best', String(val));
+                    } catch (e) {}
+                }
+
+                function copyShareResult() {
+                    const gameUrl = window.location.href;
+                    const text = [
+                        `🐱 하늘을 나는 고양이 기록`,
+                        `내 점수: ${score}점 (최고 기록: ${bestScore}점)`,
+                        `날개 달린 고양이와 구름 위를 날아보세요!`,
+                        `👉 ${gameUrl}`
+                    ].join('\n');
+
+                    let ok = false;
+                    try {
+                        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                            navigator.clipboard.writeText(text).catch(() => {});
+                            ok = true;
+                        }
+                    } catch (e) {
+                        ok = false;
+                    }
+
+                    if (!ok) {
+                        try {
+                            const ta = document.createElement('textarea');
+                            ta.value = text;
+                            ta.setAttribute('readonly', '');
+                            ta.style.position = 'fixed';
+                            ta.style.left = '-9999px';
+                            document.body.appendChild(ta);
+                            ta.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(ta);
+                        } catch (err) {}
+                    }
+
+                    if (shareResetTimer) clearTimeout(shareResetTimer);
+                    shareBtn.textContent = '✅ 복사 완료! 원하는 곳에 붙여넣으세요';
+                    shareResetTimer = setTimeout(() => {
+                        shareBtn.textContent = '📋 내 점수 & 링크 복사하기';
+                    }, 2200);
+                }
+
+                /**
+                 * ==========================================================
+                 * 4. 캔버스 리사이즈 & 정적 배경 리소스 캐싱 (최대 DPR 2.5 제한)
+                 * ==========================================================
+                 */
+                function rebuildStaticCaches() {
+                    const grad = ctx.createLinearGradient(0, 0, 0, viewH - GROUND_H);
+                    grad.addColorStop(0, '#7dd3fc');
+                    grad.addColorStop(0.55, '#bae6fd');
+                    grad.addColorStop(1, '#fce7f3');
+                    cachedSkyGrad = grad;
+
+                    if (typeof Path2D === 'function') {
+                        const hill = new Path2D();
+                        hill.moveTo(0, viewH - GROUND_H);
+                        hill.quadraticCurveTo(viewW * 0.25, viewH - GROUND_H - 58, viewW * 0.55, viewH - GROUND_H - 18);
+                        hill.quadraticCurveTo(viewW * 0.82, viewH - GROUND_H - 68, viewW, viewH - GROUND_H - 22);
+                        hill.lineTo(viewW, viewH - GROUND_H);
+                        hill.closePath();
+                        cachedHillPath = hill;
+                    } else {
+                        cachedHillPath = null;
+                    }
+                }
+
+                function resizeCanvas() {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+                    const rect = wrapper.getBoundingClientRect();
+                    viewW = Math.max(rect.width, 280);
+                    viewH = Math.max(rect.height, 360);
+
+                    canvas.width = Math.round(viewW * dpr);
+                    canvas.height = Math.round(viewH * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    cat.x = Math.min(viewW * 0.28, 120);
+                    if (state === 'ready') {
+                        cat.y = (viewH - GROUND_H) * 0.48;
+                        cat.prevY = cat.y;
+                    }
+
+                    rebuildStaticCaches();
+                }
+
+                /**
+                 * ==========================================================
+                 * 5. 게임 흐름 제어 (점프, 시작, 충돌, 재시작)
+                 * ==========================================================
+                 */
+                function spawnPipe() {
+                    const minTop = 58;
+                    const maxTop = viewH - GROUND_H - PIPE_GAP - 58;
+                    const topH = minTop + Math.random() * Math.max(maxTop - minTop, 40);
+                    const startX = viewW + 20;
+                    pipes.push({
+                        x: startX,
+                        prevX: startX,
+                        topH,
+                        passed: false
+                    });
+                }
+
+                function spawnSparkles(x, y, count = 6) {
+                    const colors = ['#fde047', '#f9a8d4', '#bae6fd', '#ffffff'];
+                    for (let i = 0; i < count; i++) {
+                        sparkles.push({
+                            x,
+                            prevX: x,
+                            y,
+                            prevY: y,
+                            vx: (Math.random() - 0.5) * 120 - 30,
+                            vy: (Math.random() - 0.5) * 100 - 20,
+                            r: 3 + Math.random() * 3.5,
+                            life: 0.45 + Math.random() * 0.25,
+                            maxLife: 0.7,
+                            color: colors[i % colors.length]
+                        });
+                    }
+                }
+
+                function flap() {
+                    audio.unlock();
+
+                    if (state === 'ready') {
+                        state = 'playing';
+                        startOverlay.classList.add('hidden');
+                        audio.setGameOverState(false);
+                        cat.vy = JUMP_VEL;
+                        cat.wingPhase = 0;
+                        cat.prevWingPhase = 0;
+                        audio.playJump();
+                        spawnSparkles(cat.x - 10, cat.y + 8, 5);
+                    } else if (state === 'playing') {
+                        cat.vy = JUMP_VEL;
+                        cat.wingPhase = 0;
+                        cat.prevWingPhase = 0;
+                        audio.playJump();
+                        spawnSparkles(cat.x - 10, cat.y + 8, 4);
+                    }
+                }
+
+                function triggerGameOver() {
+                    if (state === 'gameover') return;
+                    state = 'gameover';
+                    cat.hurt = true;
+                    audio.playHit();
+                    audio.setGameOverState(true);
+
+                    const isNew = score > bestScore;
+                    if (isNew) {
+                        bestScore = score;
+                        saveBestScore(bestScore);
+                    }
+
+                    hudBestEl.textContent = String(bestScore);
+                    finalScoreEl.textContent = String(score);
+                    finalBestEl.textContent = String(bestScore);
+                    newBestBadge.classList.toggle('hidden', !isNew);
+
+                    if (score >= 20) {
+                        resultEmojiEl.textContent = '👑';
+                        resultCommentEl.textContent = '하늘의 전설 고양이예요!';
+                    } else if (score >= 10) {
+                        resultEmojiEl.textContent = '😻';
+                        resultCommentEl.textContent = '구름 위를 날아다니는 솜씨!';
+                    } else if (score >= 5) {
+                        resultEmojiEl.textContent = '😺';
+                        resultCommentEl.textContent = '좋아요! 점점 익숙해지고 있어요!';
+                    } else {
+                        resultEmojiEl.textContent = '😿';
+                        resultCommentEl.textContent = '야옹~ 다시 한번 날아볼까요?';
+                    }
+
+                    gameoverModal.classList.remove('hidden');
+                }
+
+                function resetGame() {
+                    state = 'ready';
+                    score = 0;
+                    pipes = [];
+                    sparkles = [];
+                    pipeTimer = 0.5;
+                    cat.y = (viewH - GROUND_H) * 0.48;
+                    cat.prevY = cat.y;
+                    cat.vy = 0;
+                    cat.angle = 0;
+                    cat.prevAngle = 0;
+                    cat.hurt = false;
+
+                    hudScoreEl.textContent = '0';
+                    hudBestEl.textContent = String(bestScore);
+                    gameoverModal.classList.add('hidden');
+                    startOverlay.classList.remove('hidden');
+
+                    audio.setGameOverState(false);
+                }
+
+                /**
+                 * ==========================================================
+                 * 6. 고정 타임스텝 물리 업데이트 (FIXED_DT = 1/120s)
+                 * ==========================================================
+                 */
+                function fixedUpdate(dt) {
+                    prevWorldTime = worldTime;
+                    cat.prevY = cat.y;
+                    cat.prevAngle = cat.angle;
+                    cat.prevWingPhase = cat.wingPhase;
+                    cat.prevTailPhase = cat.tailPhase;
+
+                    for (let i = 0; i < clouds.length; i++) {
+                        clouds[i].prevX = clouds[i].x;
+                    }
+                    for (let i = 0; i < pipes.length; i++) {
+                        pipes[i].prevX = pipes[i].x;
+                    }
+                    for (let i = 0; i < sparkles.length; i++) {
+                        sparkles[i].prevX = sparkles[i].x;
+                        sparkles[i].prevY = sparkles[i].y;
+                    }
+
+                    if (state !== 'gameover') {
+                        worldTime += dt;
+                        cat.tailPhase += dt * 7;
+
+                        for (let i = 0; i < clouds.length; i++) {
+                            const c = clouds[i];
+                            c.x -= c.speed * dt;
+                            if (c.x < -80) {
+                                c.x = viewW + 70;
+                                c.prevX = c.x;
+                                c.y = 48 + Math.random() * 140;
+                            }
+                        }
+                    }
+
+                    // 파티클 업데이트
+                    for (let i = sparkles.length - 1; i >= 0; i--) {
+                        const s = sparkles[i];
+                        s.x += s.vx * dt;
+                        s.y += s.vy * dt;
+                        s.life -= dt;
+                        if (s.life <= 0) {
+                            sparkles.splice(i, 1);
+                        }
+                    }
+
+                    if (state === 'ready') {
+                        cat.y = (viewH - GROUND_H) * 0.48 + Math.sin(worldTime * 3.5) * 10;
+                        cat.wingPhase += dt * 11;
+                        cat.angle = Math.sin(worldTime * 2) * 0.06;
+                    } else if (state === 'playing') {
+                        cat.vy += GRAVITY * dt;
+                        cat.y += cat.vy * dt;
+                        cat.wingPhase += dt * (cat.vy < 0 ? 22 : 10);
+                        cat.angle = Math.max(-0.42, Math.min(cat.vy / 580, 0.72));
+
+                        pipeTimer -= dt;
+                        if (pipeTimer <= 0) {
+                            spawnPipe();
+                            pipeTimer = PIPE_INTERVAL;
+                        }
+
+                        for (let i = pipes.length - 1; i >= 0; i--) {
+                            const p = pipes[i];
+                            p.x -= PIPE_SPEED * dt;
+
+                            if (!p.passed && p.x + PIPE_WIDTH < cat.x - cat.r) {
+                                p.passed = true;
+                                score++;
+                                hudScoreEl.textContent = String(score);
+                                audio.playScore();
+                                spawnSparkles(cat.x + 12, cat.y - 12, 6);
+                            }
+
+                            const hitMargin = 4;
+                            const inX = (cat.x + cat.r - hitMargin > p.x) && (cat.x - cat.r + hitMargin < p.x + PIPE_WIDTH);
+                            const inTop = (cat.y - cat.r + hitMargin < p.topH);
+                            const inBot = (cat.y + cat.r - hitMargin > p.topH + PIPE_GAP);
+
+                            if (inX && (inTop || inBot)) {
+                                triggerGameOver();
+                            }
+
+                            if (p.x < -PIPE_WIDTH - 20) {
+                                pipes.splice(i, 1);
+                            }
+                        }
+
+                        if (cat.y + cat.r > viewH - GROUND_H) {
+                            cat.y = viewH - GROUND_H - cat.r;
+                            triggerGameOver();
+                        }
+                        if (cat.y - cat.r < 0) {
+                            cat.y = cat.r;
+                            cat.vy = 0;
+                        }
+                    } else if (state === 'gameover') {
+                        if (cat.y + cat.r < viewH - GROUND_H) {
+                            cat.vy += GRAVITY * dt;
+                            cat.y = Math.min(viewH - GROUND_H - cat.r, cat.y + cat.vy * dt);
+                            cat.angle = Math.min(cat.angle + dt * 3, 1.1);
+                        }
+                    }
+                }
+
+                /**
+                 * ==========================================================
+                 * 7. 보간(alpha) 기반 서브픽셀 드로잉 함수
+                 * ==========================================================
+                 */
+                const lerp = (a, b, t) => a + (b - a) * t;
+
+                function drawBackground(alpha) {
+                    ctx.fillStyle = cachedSkyGrad || '#bae6fd';
+                    ctx.fillRect(0, 0, viewW, viewH - GROUND_H);
+
+                    // 햇님
+                    ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+                    ctx.beginPath();
+                    ctx.arc(viewW - 58, 68, 42, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(viewW - 58, 68, 26, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 구름 (서브픽셀 선형 보간 이동)
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+                    for (let i = 0; i < clouds.length; i++) {
+                        const c = clouds[i];
+                        const cx = lerp(c.prevX, c.x, alpha);
+                        ctx.beginPath();
+                        ctx.arc(cx, c.y, 18 * c.s, 0, Math.PI * 2);
+                        ctx.arc(cx + 19 * c.s, c.y - 10 * c.s, 22 * c.s, 0, Math.PI * 2);
+                        ctx.arc(cx + 40 * c.s, c.y, 17 * c.s, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // 캐싱된 먼 언덕 Path2D
+                    ctx.fillStyle = '#a7f3d0';
+                    if (cachedHillPath) {
+                        ctx.fill(cachedHillPath);
+                    } else {
+                        ctx.beginPath();
+                        ctx.moveTo(0, viewH - GROUND_H);
+                        ctx.quadraticCurveTo(viewW * 0.25, viewH - GROUND_H - 58, viewW * 0.55, viewH - GROUND_H - 18);
+                        ctx.quadraticCurveTo(viewW * 0.82, viewH - GROUND_H - 68, viewW, viewH - GROUND_H - 22);
+                        ctx.lineTo(viewW, viewH - GROUND_H);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+
+                function drawGround(interpTime) {
+                    const gy = viewH - GROUND_H;
+
+                    ctx.fillStyle = '#86efac';
+                    ctx.fillRect(0, gy, viewW, 20);
+
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillRect(0, gy + 20, viewW, GROUND_H - 20);
+
+                    ctx.fillStyle = '#4ade80';
+                    const offset = (interpTime * PIPE_SPEED) % 40;
+                    for (let x = -offset - 20; x < viewW + 40; x += 40) {
+                        ctx.beginPath();
+                        ctx.arc(x, gy + 18, 12, 0, Math.PI, true);
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle = '#22c55e';
+                    ctx.fillRect(0, gy, viewW, 4);
+                }
+
+                function drawPipes(alpha) {
+                    for (let i = 0; i < pipes.length; i++) {
+                        const p = pipes[i];
+                        const x = lerp(p.prevX, p.x, alpha);
+                        const topH = p.topH;
+                        const botY = topH + PIPE_GAP;
+                        const botH = viewH - GROUND_H - botY;
+
+                        const drawRoundedPipe = (px, py, pw, ph, isTop) => {
+                            const grad = ctx.createLinearGradient(px, 0, px + pw, 0);
+                            grad.addColorStop(0, '#fbcfe8');
+                            grad.addColorStop(0.35, '#ffffff');
+                            grad.addColorStop(0.75, '#f9a8d4');
+                            grad.addColorStop(1, '#f472b6');
+
+                            ctx.fillStyle = grad;
+                            ctx.strokeStyle = '#db2777';
+                            ctx.lineWidth = 2.5;
+                            ctx.beginPath();
+                            ctx.roundRect(px, py, pw, ph, 10);
+                            ctx.fill();
+                            ctx.stroke();
+
+                            const capH = 22;
+                            const capY = isTop ? py + ph - capH : py;
+                            ctx.beginPath();
+                            ctx.roundRect(px - 5, capY, pw + 10, capH, 9);
+                            ctx.fill();
+                            ctx.stroke();
+                        };
+
+                        drawRoundedPipe(x, -10, PIPE_WIDTH, topH + 10, true);
+                        drawRoundedPipe(x, botY, PIPE_WIDTH, botH + 10, false);
+                    }
+                }
+
+                function drawSparkles(alpha) {
+                    for (let i = 0; i < sparkles.length; i++) {
+                        const s = sparkles[i];
+                        const sx = lerp(s.prevX, s.x, alpha);
+                        const sy = lerp(s.prevY, s.y, alpha);
+                        const ratio = Math.max(0, s.life / s.maxLife);
+                        ctx.save();
+                        ctx.globalAlpha = ratio;
+                        ctx.fillStyle = s.color;
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, s.r * ratio, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                function drawCat(alpha) {
+                    const cy = lerp(cat.prevY, cat.y, alpha);
+                    const cAngle = lerp(cat.prevAngle, cat.angle, alpha);
+                    const cWing = lerp(cat.prevWingPhase, cat.wingPhase, alpha);
+                    const cTail = lerp(cat.prevTailPhase, cat.tailPhase, alpha);
+
+                    ctx.save();
+                    ctx.translate(cat.x, cy);
+                    ctx.rotate(cAngle);
+
+                    // 1) 살랑거리는 꼬리
+                    const tailSwing = Math.sin(cTail) * 0.35;
+                    ctx.save();
+                    ctx.translate(-18, 2);
+                    ctx.rotate(tailSwing);
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 7;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.quadraticCurveTo(-12, -10, -14, -18);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // 2) 뒤쪽 천사 날개
+                    const wingFlap = Math.sin(cWing) * 0.55;
+                    ctx.save();
+                    ctx.translate(-4, -2);
+                    ctx.rotate(-0.4 + wingFlap);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(-10, -8, 12, 7, -0.35, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // 3) 뾰족한 고양이 귀
+                    const earDrop = cat.hurt ? 0.28 : 0;
+                    const drawEar = (ex, rot) => {
+                        ctx.save();
+                        ctx.translate(ex, -14);
+                        ctx.rotate(rot);
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.strokeStyle = '#b45309';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(-7, 4);
+                        ctx.lineTo(0, -11);
+                        ctx.lineTo(7, 4);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#f9a8d4';
+                        ctx.beginPath();
+                        ctx.moveTo(-3.5, 2);
+                        ctx.lineTo(0, -6);
+                        ctx.lineTo(3.5, 2);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    };
+                    drawEar(-9, -0.22 - earDrop);
+                    drawEar(8, 0.22 + earDrop);
+
+                    // 4) 통통한 아기 고양이 몸통
+                    ctx.fillStyle = '#fcd34d';
+                    ctx.strokeStyle = '#b45309';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 21, 18, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // 5) 하얀 볼록 배
+                    ctx.fillStyle = '#fffbeb';
+                    ctx.beginPath();
+                    ctx.ellipse(3, 6, 13, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 6) 치즈태비 줄무늬
+                    ctx.strokeStyle = '#d97706';
+                    ctx.lineWidth = 2.2;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(-2, -16);
+                    ctx.lineTo(-2, -11);
+                    ctx.moveTo(3, -15.5);
+                    ctx.lineTo(2.5, -10.5);
+                    ctx.moveTo(8, -14);
+                    ctx.lineTo(6.5, -9.5);
+                    ctx.stroke();
+
+                    // 7) 눈 (평소: 큰 반짝이는 눈 / 충돌 시: >_< 표정)
+                    if (cat.hurt) {
+                        ctx.strokeStyle = '#451a03';
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.moveTo(1, -6);
+                        ctx.lineTo(5, -3);
+                        ctx.lineTo(1, 0);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(15, -6);
+                        ctx.lineTo(11, -3);
+                        ctx.lineTo(15, 0);
+                        ctx.stroke();
+                    } else {
+                        const drawEye = (ex, ey) => {
+                            ctx.fillStyle = '#1e293b';
+                            ctx.beginPath();
+                            ctx.arc(ex, ey, 3.6, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath();
+                            ctx.arc(ex + 1.1, ey - 1.2, 1.4, 0, Math.PI * 2);
+                            ctx.fill();
+                        };
+                        drawEye(4, -3.5);
+                        drawEye(13.5, -3.5);
+                    }
+
+                    // 8) 핑크빛 볼터치
+                    ctx.fillStyle = 'rgba(244, 114, 182, 0.65)';
+                    ctx.beginPath();
+                    ctx.ellipse(0.5, 2, 4, 2.5, 0, 0, Math.PI * 2);
+                    ctx.ellipse(17, 2, 3.5, 2.3, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 9) 코와 ㅅ자 입
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(9.5, 0.5, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#78350f';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(9.5, 2.2);
+                    ctx.quadraticCurveTo(7.5, 5.2, 5.5, 3.8);
+                    ctx.moveTo(9.5, 2.2);
+                    ctx.quadraticCurveTo(11.5, 5.2, 13.5, 3.8);
+                    ctx.stroke();
+
+                    // 10) 수염
+                    ctx.strokeStyle = '#92400e';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(15, 0.5);
+                    ctx.lineTo(22, -1);
+                    ctx.moveTo(15, 3);
+                    ctx.lineTo(22, 4);
+                    ctx.stroke();
+
+                    // 11) 앞쪽 천사 날개
+                    ctx.save();
+                    ctx.translate(-7, 2);
+                    ctx.rotate(wingFlap);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(-6, -2, 11, 6.5, -0.25, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.restore();
+                }
+
+                /**
+                 * ==========================================================
+                 * 8. 메인 루프 (Fixed Timestep Accumulator + Alpha 보간 + FPS 배지)
+                 * ==========================================================
+                 */
+                function loop(timestamp) {
+                    if (!lastTime) lastTime = timestamp;
+                    const rawDt = (timestamp - lastTime) / 1000;
+                    const frameDt = Math.min(Math.max(rawDt, 0), MAX_FRAME_DT);
+                    lastTime = timestamp;
+
+                    // FPS 측정 (0.5초마다 갱신)
+                    fpsFrames++;
+                    fpsTimer += rawDt;
+                    if (fpsTimer >= 0.5) {
+                        const currentFps = Math.round(fpsFrames / fpsTimer);
+                        if (hudFpsEl) hudFpsEl.textContent = `${currentFps} FPS`;
+                        fpsFrames = 0;
+                        fpsTimer = 0;
+                    }
+
+                    // 고정 타임스텝 누적기 실행
+                    accumulator += frameDt;
+                    while (accumulator >= FIXED_DT) {
+                        fixedUpdate(FIXED_DT);
+                        accumulator -= FIXED_DT;
+                    }
+
+                    // 다음 물리 스텝까지의 비율(0.0 ~ 1.0)로 부드러운 선형 보간
+                    const alpha = accumulator / FIXED_DT;
+                    const interpWorldTime = lerp(prevWorldTime, worldTime, alpha);
+
+                    drawBackground(alpha);
+                    drawPipes(alpha);
+                    drawGround(interpWorldTime);
+                    drawSparkles(alpha);
+                    drawCat(alpha);
+
+                    requestAnimationFrame(loop);
+                }
+
+                /**
+                 * ==========================================================
+                 * 9. 이벤트 리스너 안전 등록
+                 * ==========================================================
+                 */
+                window.addEventListener('resize', resizeCanvas);
+
+                canvas.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    flap();
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space' || e.code === 'ArrowUp') {
+                        e.preventDefault();
+                        if (state === 'gameover') {
+                            resetGame();
+                        } else {
+                            flap();
+                        }
+                    }
+                });
+
+                bgmBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOn = audio.toggleBgm();
+                    bgmIcon.textContent = isOn ? '🎵' : '🔇';
+                    bgmLabel.textContent = isOn ? 'BGM ON' : 'BGM OFF';
+                    bgmBtn.classList.toggle('bg-white/25', isOn);
+                    bgmBtn.classList.toggle('bg-slate-900/30', !isOn);
+                });
+
+                sfxBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOn = audio.toggleSfx();
+                    iconSfxOn.classList.toggle('hidden', !isOn);
+                    iconSfxOff.classList.toggle('hidden', isOn);
+                });
+
+                shareBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    copyShareResult();
+                });
+
+                restartBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    audio.unlock();
+                    resetGame();
+                });
+
+                // 초기화 및 루프 시작
+                hudBestEl.textContent = String(bestScore);
+                initClouds();
+                resizeCanvas();
+                requestAnimationFrame(loop);
+            } catch (err) {
+                console.error('게임 초기화 중 오류:', err);
+            }
+        });
+    </script>
+</body>
+</html>
