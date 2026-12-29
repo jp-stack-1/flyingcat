@@ -6,7 +6,7 @@
     <title>하늘을 나는 고양이 (Flappy Cat)</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 귀여운 둥근 한글 폰트 (Jua & Noto Sans KR) -->
+    <!-- 둥글고 귀여운 한글 폰트 (Jua & Noto Sans KR) -->
     <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
         body {
@@ -27,7 +27,7 @@
         #canvas-wrapper {
             position: relative;
             width: 100%;
-            height: 520px;
+            height: 540px;
             max-height: 76vh;
         }
         @media (max-height: 680px) {
@@ -46,12 +46,12 @@
             -webkit-touch-callout: none;
         }
         @keyframes popBadge {
-            0% { transform: scale(0.6); opacity: 0; }
-            60% { transform: scale(1.12); opacity: 1; }
+            0% { transform: scale(0.65); opacity: 0; }
+            65% { transform: scale(1.08); opacity: 1; }
             100% { transform: scale(1); opacity: 1; }
         }
         .pop-in {
-            animation: popBadge 0.35s ease-out forwards;
+            animation: popBadge 0.32s ease-out forwards;
         }
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0); }
@@ -60,6 +60,15 @@
         .float-slow {
             animation: floatSlow 2.2s ease-in-out infinite;
         }
+        @keyframes bannerSlide {
+            0% { opacity: 0; transform: translate(-50%, -18px) scale(0.9); }
+            15% { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
+            80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -12px) scale(0.95); }
+        }
+        .level-banner-anim {
+            animation: bannerSlide 2.6s ease-out forwards;
+        }
     </style>
 </head>
 <body class="bg-gradient-to-b from-sky-200 via-pink-100 to-amber-100 min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-slate-800">
@@ -67,84 +76,89 @@
     <!-- 메인 게임 카드 -->
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-white flex flex-col">
 
-        <!-- 상단 헤더 & BGM/효과음 토글 바 -->
+        <!-- 상단 헤더 & BGM / SFX 토글 바 -->
         <header class="bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 text-white px-3.5 py-2.5 flex items-center justify-between shadow-md z-10">
             <div class="flex items-center gap-2">
                 <span class="text-2xl drop-shadow-sm" aria-hidden="true">🐱</span>
                 <div>
                     <h1 class="font-cute text-lg sm:text-xl leading-none tracking-wide drop-shadow-sm">하늘을 나는 고양이</h1>
-                    <p class="text-[10px] text-white/90 font-bold mt-0.5">파닥파닥 구름 위 산책</p>
+                    <p class="text-[10px] text-white/90 font-bold mt-0.5">Flappy Cat · 120Hz Smooth</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-1.5">
-                <!-- BGM ON / OFF 토글 버튼 -->
+                <!-- BGM ON/OFF 토글 -->
                 <button id="bgm-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 border border-white/40 shadow-sm" title="배경음악 켜기/끄기">
                     <span id="bgm-icon">🎵</span>
                     <span id="bgm-label">BGM ON</span>
                 </button>
-
-                <!-- 효과음 음소거 토글 버튼 -->
-                <button id="sfx-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm p-1.5 rounded-xl text-white border border-white/40 shadow-sm" title="효과음 켜기/끄기" aria-label="효과음 토글">
-                    <svg id="icon-sfx-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"></path>
-                    </svg>
-                    <svg id="icon-sfx-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
-                    </svg>
+                <!-- SFX ON/OFF 토글 -->
+                <button id="sfx-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 border border-white/40 shadow-sm" title="효과음 켜기/끄기">
+                    <span id="sfx-icon">🔊</span>
+                    <span id="sfx-label">SFX ON</span>
                 </button>
             </div>
         </header>
 
-        <!-- 캔버스 게임 영역 -->
+        <!-- 게임 캔버스 래퍼 -->
         <div id="canvas-wrapper" class="relative w-full overflow-hidden bg-sky-200 cursor-pointer">
             <canvas id="gameCanvas"></canvas>
 
-            <!-- 상단 실시간 점수 & 최고 기록 & FPS 배지 오버레이 -->
-            <div class="absolute top-3 left-0 right-0 px-3.5 flex items-start justify-between pointer-events-none z-10">
-                <div class="bg-white/75 backdrop-blur-sm px-3 py-1 rounded-2xl border-2 border-white shadow-sm">
-                    <div class="text-[10px] font-black text-rose-500 leading-none">BEST</div>
-                    <div id="hud-best" class="font-cute text-lg text-slate-800 leading-tight">0</div>
+            <!-- 상단 HUD: 최고 기록 / 현재 점수 + 레벨 / FPS 배지 -->
+            <div class="absolute top-3 left-0 right-0 px-3 flex items-start justify-between pointer-events-none z-10">
+                <div class="flex flex-col gap-1">
+                    <div class="bg-white/80 backdrop-blur-sm px-2.5 py-1 rounded-2xl border-2 border-white shadow-sm">
+                        <div class="text-[9px] font-black text-rose-500 leading-none">BEST</div>
+                        <div id="hud-best" class="font-cute text-lg text-slate-800 leading-tight">0</div>
+                    </div>
+                    <div id="hud-level" class="bg-gradient-to-r from-emerald-400 to-teal-400 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center">
+                        Lv.1 평온
+                    </div>
                 </div>
 
-                <div id="hud-score" class="font-cute text-5xl text-white drop-shadow-[0_3px_0_rgba(148,163,184,0.75)]" style="-webkit-text-stroke: 2px #f472b6;">
+                <div id="hud-score" class="font-cute text-5xl text-white drop-shadow-[0_3px_0_rgba(148,163,184,0.8)]" style="-webkit-text-stroke: 2px #f472b6;">
                     0
                 </div>
 
-                <!-- 조용하고 깔끔한 소형 FPS 배지 -->
-                <div id="hud-fps" class="bg-slate-900/35 backdrop-blur-sm text-white/90 text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/25 tabular-nums tracking-tight">
+                <!-- 실시간 FPS 배지 -->
+                <div id="hud-fps" class="bg-slate-900/40 backdrop-blur-sm text-white/95 text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/25 tabular-nums tracking-tight">
                     -- FPS
                 </div>
             </div>
 
+            <!-- 레벨 업 알림 배너 레이어 -->
+            <div id="banner-layer" class="absolute top-16 left-0 right-0 pointer-events-none z-20"></div>
+
             <!-- 시작 대기 화면 오버레이 -->
             <div id="start-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-6 pointer-events-none z-10">
-                <div class="bg-white/80 backdrop-blur-sm rounded-3xl px-6 py-4 border-4 border-white shadow-xl text-center float-slow mt-28">
+                <div class="bg-white/82 backdrop-blur-sm rounded-3xl px-6 py-4 border-4 border-white shadow-xl text-center float-slow mt-32">
                     <div class="font-cute text-xl text-rose-500 mb-1">화면을 터치해서 날아보세요!</div>
                     <p class="text-xs font-bold text-slate-500">
                         클릭 · 터치 · <span class="bg-pink-100 text-rose-600 px-1.5 py-0.5 rounded-md">Space</span> / <span class="bg-pink-100 text-rose-600 px-1.5 py-0.5 rounded-md">↑</span>
                     </p>
-                    <p class="text-[11px] font-bold text-amber-500 mt-2">🎵 첫 터치 시 동요 BGM이 재생돼요</p>
+                    <p class="text-[11px] font-bold text-amber-500 mt-1.5">🎵 첫 터치 시 동요 BGM이 시작돼요</p>
                 </div>
             </div>
 
             <!-- 게임 오버 결과 모달 -->
-            <div id="gameover-modal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 z-20">
-                <div class="pop-in bg-white rounded-3xl p-5 w-full max-w-[290px] text-center shadow-2xl border-4 border-pink-300">
+            <div id="gameover-modal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+                <div class="pop-in bg-white rounded-3xl p-5 w-full max-w-[300px] text-center shadow-2xl border-4 border-pink-300">
                     <div id="result-emoji" class="text-5xl mb-1">😿</div>
                     <h2 class="font-cute text-2xl text-slate-800">앗! 콩 부딪혔어요</h2>
                     <p id="result-comment" class="text-xs font-bold text-rose-500 mb-3">조금만 더 힘내볼까요?</p>
 
-                    <div class="bg-pink-50 rounded-2xl p-3.5 mb-3.5 border-2 border-pink-100 flex items-center justify-around">
+                    <div class="bg-pink-50 rounded-2xl p-3 mb-3 border-2 border-pink-100 grid grid-cols-3 gap-1 items-center">
                         <div>
-                            <div class="text-[11px] font-bold text-slate-500">이번 점수</div>
-                            <div id="final-score" class="font-cute text-3xl text-rose-500">0</div>
+                            <div class="text-[10px] font-bold text-slate-500">점수</div>
+                            <div id="final-score" class="font-cute text-2xl text-rose-500">0</div>
                         </div>
-                        <div class="w-0.5 h-10 bg-pink-200 rounded-full"></div>
+                        <div class="border-x border-pink-200 px-1">
+                            <div class="text-[10px] font-bold text-slate-500">최고</div>
+                            <div id="final-best" class="font-cute text-2xl text-amber-500">0</div>
+                        </div>
                         <div>
-                            <div class="text-[11px] font-bold text-slate-500">최고 기록</div>
-                            <div id="final-best" class="font-cute text-3xl text-amber-500">0</div>
+                            <div class="text-[10px] font-bold text-slate-500">도달</div>
+                            <div id="final-level" class="font-cute text-xl text-emerald-600">Lv.1</div>
                         </div>
                     </div>
 
@@ -164,10 +178,10 @@
             </div>
         </div>
 
-        <!-- 하단 간단 안내 바 -->
-        <footer class="bg-pink-50/90 border-t border-pink-100 px-4 py-2 text-center">
+        <!-- 하단 난이도 안내 바 -->
+        <footer class="bg-pink-50/95 border-t border-pink-100 px-3 py-2 text-center">
             <p class="text-[11px] font-bold text-slate-500">
-                🎵 오리지널 동요 BGM · <span class="text-rose-500">120Hz 고정 물리 보간</span> 적용
+                10점: 무빙 파이프 · 20점: 먹구름 · 30점: 종이비행기 등장!
             </p>
         </footer>
     </div>
@@ -177,8 +191,8 @@
             try {
                 /**
                  * ==========================================================
-                 * 1. 오리지널 동요 스타일 BGM + 야옹 효과음 매니저 (Web Audio API)
-                 *    - 오르골/글로켄슈필(Sine) + 플루트(Triangle) 8마디 루프
+                 * 1. Web Audio API 오리지널 동요 스타일 BGM & 효과음 매니저
+                 *    - C장조 8마디 루프 (오르골/글로켄슈필 + 플루트 + 아르페지오)
                  * ==========================================================
                  */
                 class AudioManager {
@@ -198,7 +212,7 @@
                         this.schedulerTimer = null;
                         this.stepIndex = 0;
                         this.nextNoteTime = 0;
-                        this.tempo = 112;
+                        this.tempo = 116;
                         this.beatDur = 60 / this.tempo;
                         this.eighthDur = this.beatDur / 2;
 
@@ -209,15 +223,23 @@
                             C6: 1046.50
                         };
 
-                        // 8마디 오리지널 '하늘을 날아가는 고양이' 동요 멜로디
+                        // 8마디 오리지널 동요 멜로디 [주파수, 길이(8분음표 기준)]
                         this.melody = [
+                            // 1마디
                             [this.N.E5, 1], [this.N.G5, 1], [this.N.C6, 2], [this.N.B5, 1], [this.N.A5, 1], [this.N.G5, 2],
+                            // 2마디
                             [this.N.F5, 1], [this.N.E5, 1], [this.N.D5, 2], [this.N.G5, 2], [this.N.R, 2],
+                            // 3마디
                             [this.N.E5, 1], [this.N.F5, 1], [this.N.G5, 2], [this.N.A5, 1], [this.N.G5, 1], [this.N.E5, 2],
+                            // 4마디
                             [this.N.D5, 1], [this.N.C5, 1], [this.N.D5, 2], [this.N.R, 4],
+                            // 5마디
                             [this.N.A5, 1], [this.N.G5, 1], [this.N.F5, 2], [this.N.C6, 2], [this.N.A5, 2],
+                            // 6마디
                             [this.N.G5, 1], [this.N.F5, 1], [this.N.E5, 2], [this.N.G5, 2], [this.N.E5, 2],
+                            // 7마디
                             [this.N.F5, 1], [this.N.G5, 1], [this.N.A5, 2], [this.N.G5, 1], [this.N.F5, 1], [this.N.E5, 2],
+                            // 8마디
                             [this.N.D5, 2], [this.N.G5, 2], [this.N.C5, 3], [this.N.R, 1]
                         ];
 
@@ -301,11 +323,13 @@
                             const stepInBar = idx % 8;
                             const chord = this.chords[barIndex];
 
+                            // 부드러운 베이스
                             if (stepInBar === 0 || stepInBar === 4) {
-                                this.playWarmChordTone(chord[0] * 0.5, t, this.beatDur * 1.8, 0.16);
+                                this.playWarmChordTone(chord[0] * 0.5, t, this.beatDur * 1.8, 0.15);
                             }
+                            // 맑은 아르페지오 반주
                             if (stepInBar % 2 === 1) {
-                                const arpFreq = chord[(stepInBar - 1) / 2 % chord.length];
+                                const arpFreq = chord[((stepInBar - 1) / 2) % chord.length];
                                 this.playWarmChordTone(arpFreq, t, this.eighthDur * 2.2, 0.075);
                             }
 
@@ -316,6 +340,7 @@
 
                     playMusicBoxNote(freq, startTime, duration) {
                         try {
+                            // 오르골 / 글로켄슈필 (Sine)
                             const osc1 = this.ctx.createOscillator();
                             const gain1 = this.ctx.createGain();
                             osc1.type = 'sine';
@@ -330,6 +355,7 @@
                             osc1.start(startTime);
                             osc1.stop(startTime + Math.max(duration * 1.2, 0.28));
 
+                            // 따뜻한 플루트 배음 (Triangle)
                             const osc2 = this.ctx.createOscillator();
                             const gain2 = this.ctx.createGain();
                             osc2.type = 'triangle';
@@ -370,7 +396,7 @@
                         const t = this.ctx.currentTime;
                         const targetVol = this.bgmEnabled ? (isOver ? this.softBgmVol : this.normalBgmVol) : 0;
                         this.bgmMaster.gain.cancelScheduledValues(t);
-                        this.bgmMaster.gain.setTargetAtTime(targetVol, t, 0.25);
+                        this.bgmMaster.gain.setTargetAtTime(targetVol, t, 0.22);
                     }
 
                     toggleBgm() {
@@ -399,6 +425,7 @@
                         return this.sfxEnabled;
                     }
 
+                    // 귀여운 야옹/짹 점프음
                     playJump() {
                         if (!this.sfxEnabled || !this.ctx) return;
                         try {
@@ -407,20 +434,21 @@
                             const gain = this.ctx.createGain();
                             osc.type = 'triangle';
                             osc.frequency.setValueAtTime(520, t);
-                            osc.frequency.exponentialRampToValueAtTime(840, t + 0.08);
-                            osc.frequency.exponentialRampToValueAtTime(640, t + 0.16);
+                            osc.frequency.exponentialRampToValueAtTime(860, t + 0.07);
+                            osc.frequency.exponentialRampToValueAtTime(640, t + 0.15);
 
                             gain.gain.setValueAtTime(0.001, t);
-                            gain.gain.linearRampToValueAtTime(0.22, t + 0.025);
-                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+                            gain.gain.linearRampToValueAtTime(0.22, t + 0.02);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
 
                             osc.connect(gain);
                             gain.connect(this.sfxMaster);
                             osc.start(t);
-                            osc.stop(t + 0.19);
+                            osc.stop(t + 0.18);
                         } catch (e) {}
                     }
 
+                    // 맑은 차임벨 점수음
                     playScore() {
                         if (!this.sfxEnabled || !this.ctx) return;
                         try {
@@ -429,53 +457,76 @@
                                 const osc = this.ctx.createOscillator();
                                 const gain = this.ctx.createGain();
                                 osc.type = 'sine';
-                                osc.frequency.setValueAtTime(freq, t + i * 0.06);
-                                gain.gain.setValueAtTime(0.16, t + i * 0.06);
-                                gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.18);
+                                osc.frequency.setValueAtTime(freq, t + i * 0.055);
+                                gain.gain.setValueAtTime(0.16, t + i * 0.055);
+                                gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.18);
                                 osc.connect(gain);
                                 gain.connect(this.sfxMaster);
-                                osc.start(t + i * 0.06);
-                                osc.stop(t + i * 0.06 + 0.19);
+                                osc.start(t + i * 0.055);
+                                osc.stop(t + i * 0.055 + 0.19);
                             });
                         } catch (e) {}
                     }
 
+                    // 레벨업 팡파르
+                    playLevelUp() {
+                        if (!this.sfxEnabled || !this.ctx) return;
+                        try {
+                            const t = this.ctx.currentTime;
+                            [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                                const osc = this.ctx.createOscillator();
+                                const gain = this.ctx.createGain();
+                                osc.type = 'triangle';
+                                osc.frequency.setValueAtTime(freq, t + i * 0.07);
+                                gain.gain.setValueAtTime(0.18, t + i * 0.07);
+                                gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.28);
+                                osc.connect(gain);
+                                gain.connect(this.sfxMaster);
+                                osc.start(t + i * 0.07);
+                                osc.stop(t + i * 0.07 + 0.3);
+                            });
+                        } catch (e) {}
+                    }
+
+                    // 부드러운 콩! 충돌음
                     playHit() {
                         if (!this.sfxEnabled || !this.ctx) return;
                         try {
                             const t = this.ctx.currentTime;
                             const osc = this.ctx.createOscillator();
                             const gain = this.ctx.createGain();
-                            osc.type = 'sawtooth';
-                            osc.frequency.setValueAtTime(220, t);
-                            osc.frequency.exponentialRampToValueAtTime(75, t + 0.18);
-                            gain.gain.setValueAtTime(0.18, t);
-                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(210, t);
+                            osc.frequency.exponentialRampToValueAtTime(68, t + 0.18);
+                            gain.gain.setValueAtTime(0.32, t);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
                             osc.connect(gain);
                             gain.connect(this.sfxMaster);
                             osc.start(t);
-                            osc.stop(t + 0.23);
+                            osc.stop(t + 0.21);
                         } catch (e) {}
                     }
                 }
 
                 /**
                  * ==========================================================
-                 * 2. DOM 참조 및 고성능 캔버스 컨텍스트 설정
+                 * 2. DOM 요소 참조 & 저지연 2D 캔버스 컨텍스트
                  * ==========================================================
                  */
                 const canvas = document.getElementById('gameCanvas');
-                // 고주사율 저지연 렌더링을 위한 { alpha: false, desynchronized: true } 옵션
                 const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
                 const wrapper = document.getElementById('canvas-wrapper');
 
                 const hudScoreEl = document.getElementById('hud-score');
                 const hudBestEl = document.getElementById('hud-best');
+                const hudLevelEl = document.getElementById('hud-level');
                 const hudFpsEl = document.getElementById('hud-fps');
+                const bannerLayer = document.getElementById('banner-layer');
                 const startOverlay = document.getElementById('start-overlay');
                 const gameoverModal = document.getElementById('gameover-modal');
                 const finalScoreEl = document.getElementById('final-score');
                 const finalBestEl = document.getElementById('final-best');
+                const finalLevelEl = document.getElementById('final-level');
                 const newBestBadge = document.getElementById('new-best-badge');
                 const resultEmojiEl = document.getElementById('result-emoji');
                 const resultCommentEl = document.getElementById('result-comment');
@@ -486,47 +537,110 @@
                 const bgmIcon = document.getElementById('bgm-icon');
                 const bgmLabel = document.getElementById('bgm-label');
                 const sfxBtn = document.getElementById('sfx-btn');
-                const iconSfxOn = document.getElementById('icon-sfx-on');
-                const iconSfxOff = document.getElementById('icon-sfx-off');
+                const sfxIcon = document.getElementById('sfx-icon');
+                const sfxLabel = document.getElementById('sfx-label');
 
                 const audio = new AudioManager();
 
+                /**
+                 * ==========================================================
+                 * 3. 게임 상수, 120Hz 고정 타임스텝 및 상태 변수
+                 * ==========================================================
+                 */
                 let viewW = 400;
-                let viewH = 520;
+                let viewH = 540;
                 const GROUND_H = 74;
 
-                // Fixed Timestep (120Hz 고정 물리 누적기) 파라미터
+                // 120Hz 고정 물리 타임스텝
                 const FIXED_DT = 1 / 120;
                 const MAX_FRAME_DT = 0.05;
                 let accumulator = 0;
 
-                // FPS 측정 변수
+                // FPS 측정기
                 let fpsFrames = 0;
                 let fpsTimer = 0;
 
                 // 물리 상수
                 const GRAVITY = 1280;
                 const JUMP_VEL = -385;
-                const PIPE_SPEED = 168;
                 const PIPE_WIDTH = 62;
-                const PIPE_GAP = 148;
-                const PIPE_INTERVAL = 1.68;
+
+                // 단계별 난이도 설정
+                const LEVEL_CONFIG = {
+                    1: {
+                        label: 'Lv.1 평온',
+                        className: 'bg-gradient-to-r from-emerald-400 to-teal-400 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center',
+                        speed: 168,
+                        gap: 152,
+                        interval: 1.70,
+                        moveChance: 0.0,
+                        moveAmp: 0,
+                        moveFreq: 0,
+                        banner: ''
+                    },
+                    2: {
+                        label: 'Lv.2 무빙파이프',
+                        className: 'bg-gradient-to-r from-sky-400 to-blue-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center',
+                        speed: 186,
+                        gap: 146,
+                        interval: 1.56,
+                        moveChance: 0.55,
+                        moveAmp: 34,
+                        moveFreq: 1.9,
+                        banner: 'Lv.2 무빙 파이프 등장!'
+                    },
+                    3: {
+                        label: 'Lv.3 먹구름',
+                        className: 'bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center',
+                        speed: 204,
+                        gap: 136,
+                        interval: 1.46,
+                        moveChance: 0.7,
+                        moveAmp: 42,
+                        moveFreq: 2.3,
+                        banner: 'Lv.3 먹구름 방해물 등장!'
+                    },
+                    4: {
+                        label: 'Lv.4 종이비행기',
+                        className: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center',
+                        speed: 224,
+                        gap: 130,
+                        interval: 1.38,
+                        moveChance: 0.85,
+                        moveAmp: 50,
+                        moveFreq: 2.7,
+                        banner: 'Lv.4 종이비행기 & 고속!'
+                    }
+                };
+
+                function getLevelFromScore(s) {
+                    if (s >= 30) return 4;
+                    if (s >= 20) return 3;
+                    if (s >= 10) return 2;
+                    return 1;
+                }
 
                 // 게임 상태
                 let state = 'ready'; // 'ready' | 'playing' | 'gameover'
                 let score = 0;
+                let currentLevel = 1;
                 let bestScore = getBestScore();
-                let pipeTimer = 0;
+                let pipeTimer = 0.6;
+                let cloudObstacleTimer = 3.2;
+                let planeTimer = 2.6;
                 let lastTime = 0;
                 let worldTime = 0;
                 let prevWorldTime = 0;
+                let groundOffset = 0;
+                let prevGroundOffset = 0;
                 let shareResetTimer = null;
 
-                // 캐싱된 정적 배경 리소스 (리사이즈 시에만 재생성)
+                // 캐싱된 배경 리소스
                 let cachedSkyGrad = null;
                 let cachedHillPath = null;
+                let flowers = [];
 
-                // 고양이 상태 (보간용 prev* 필드 포함)
+                // 고양이 상태 (보간용 prev* 포함)
                 const cat = {
                     x: 110,
                     y: 220,
@@ -544,6 +658,8 @@
 
                 let pipes = [];
                 let clouds = [];
+                let stormClouds = [];
+                let airplanes = [];
                 let sparkles = [];
 
                 function initClouds() {
@@ -555,9 +671,21 @@
                     ];
                 }
 
+                function initFlowers() {
+                    flowers = [];
+                    const palette = ['#fb7185', '#fef08a', '#f9a8d4', '#ffffff'];
+                    for (let x = 22; x < 700; x += 48) {
+                        flowers.push({
+                            x: x + (Math.random() - 0.5) * 14,
+                            yOffset: 6 + Math.random() * 6,
+                            color: palette[Math.floor(Math.random() * palette.length)]
+                        });
+                    }
+                }
+
                 /**
                  * ==========================================================
-                 * 3. localStorage 최고 기록 & 클립보드 공유 기능
+                 * 4. localStorage 최고 기록 & 클립보드 공유
                  * ==========================================================
                  */
                 function getBestScore() {
@@ -575,26 +703,27 @@
                     } catch (e) {}
                 }
 
-                function copyShareResult() {
+                async function copyShareResult() {
                     const gameUrl = window.location.href;
                     const text = [
-                        `🐱 하늘을 나는 고양이 기록`,
-                        `내 점수: ${score}점 (최고 기록: ${bestScore}점)`,
-                        `날개 달린 고양이와 구름 위를 날아보세요!`,
+                        `🐱 하늘을 나는 고양이 (Flappy Cat) 기록`,
+                        `점수: ${score}점 · 도달 레벨: Lv.${currentLevel} (최고: ${bestScore}점)`,
+                        `무빙 파이프와 먹구름, 종이비행기를 피해 도전해 보세요!`,
                         `👉 ${gameUrl}`
                     ].join('\n');
 
-                    let ok = false;
+                    let copied = false;
                     try {
                         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                            navigator.clipboard.writeText(text).catch(() => {});
-                            ok = true;
+                            await navigator.clipboard.writeText(text);
+                            copied = true;
                         }
                     } catch (e) {
-                        ok = false;
+                        copied = false;
                     }
 
-                    if (!ok) {
+                    // 구형 / 인앱 브라우저 폴백
+                    if (!copied) {
                         try {
                             const ta = document.createElement('textarea');
                             ta.value = text;
@@ -602,6 +731,7 @@
                             ta.style.position = 'fixed';
                             ta.style.left = '-9999px';
                             document.body.appendChild(ta);
+                            ta.focus();
                             ta.select();
                             document.execCommand('copy');
                             document.body.removeChild(ta);
@@ -609,7 +739,7 @@
                     }
 
                     if (shareResetTimer) clearTimeout(shareResetTimer);
-                    shareBtn.textContent = '✅ 복사 완료! 원하는 곳에 붙여넣으세요';
+                    shareBtn.textContent = '✅ 복사 완료!';
                     shareResetTimer = setTimeout(() => {
                         shareBtn.textContent = '📋 내 점수 & 링크 복사하기';
                     }, 2200);
@@ -617,7 +747,7 @@
 
                 /**
                  * ==========================================================
-                 * 4. 캔버스 리사이즈 & 정적 배경 리소스 캐싱 (최대 DPR 2.5 제한)
+                 * 5. 배경 캐싱 및 DPR 최대 2.5 리사이즈
                  * ==========================================================
                  */
                 function rebuildStaticCaches() {
@@ -661,19 +791,83 @@
 
                 /**
                  * ==========================================================
-                 * 5. 게임 흐름 제어 (점프, 시작, 충돌, 재시작)
+                 * 6. 레벨 업 알림 배너 및 UI 갱신
+                 * ==========================================================
+                 */
+                function updateLevelUI() {
+                    const cfg = LEVEL_CONFIG[currentLevel];
+                    if (hudLevelEl && cfg) {
+                        hudLevelEl.textContent = cfg.label;
+                        hudLevelEl.className = cfg.className;
+                    }
+                }
+
+                function showLevelBanner(text) {
+                    if (!bannerLayer || !text) return;
+                    const el = document.createElement('div');
+                    el.className = 'level-banner-anim absolute left-1/2 top-0 whitespace-nowrap bg-gradient-to-r from-amber-400 to-rose-400 text-white font-cute text-base sm:text-lg px-4 py-1.5 rounded-full border-2 border-white shadow-lg';
+                    el.textContent = `✨ ${text}`;
+                    bannerLayer.innerHTML = '';
+                    bannerLayer.appendChild(el);
+                    setTimeout(() => {
+                        if (el.parentNode) el.parentNode.removeChild(el);
+                    }, 2700);
+                }
+
+                /**
+                 * ==========================================================
+                 * 7. 장애물 스폰 함수 (파이프 / 먹구름 / 종이비행기)
                  * ==========================================================
                  */
                 function spawnPipe() {
-                    const minTop = 58;
-                    const maxTop = viewH - GROUND_H - PIPE_GAP - 58;
-                    const topH = minTop + Math.random() * Math.max(maxTop - minTop, 40);
-                    const startX = viewW + 20;
+                    const cfg = LEVEL_CONFIG[currentLevel];
+                    const minTop = 62;
+                    const maxTop = viewH - GROUND_H - cfg.gap - 62;
+                    const baseTopH = minTop + Math.random() * Math.max(maxTop - minTop, 40);
+                    const isMoving = Math.random() < cfg.moveChance;
+                    const startX = viewW + 24;
+
                     pipes.push({
                         x: startX,
                         prevX: startX,
-                        topH,
+                        baseTopH,
+                        topH: baseTopH,
+                        prevTopH: baseTopH,
+                        gap: cfg.gap,
+                        isMoving,
+                        moveAmp: isMoving ? cfg.moveAmp : 0,
+                        moveFreq: isMoving ? cfg.moveFreq : 0,
+                        phase: Math.random() * Math.PI * 2,
                         passed: false
+                    });
+                }
+
+                function spawnStormCloud() {
+                    const startX = viewW + 45;
+                    const y = 78 + Math.random() * Math.max(viewH - GROUND_H - 180, 120);
+                    stormClouds.push({
+                        x: startX,
+                        prevX: startX,
+                        y,
+                        prevY: y,
+                        baseY: y,
+                        r: 22,
+                        speed: LEVEL_CONFIG[currentLevel].speed * 0.88 + Math.random() * 26,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                function spawnAirplane() {
+                    const startX = viewW + 50;
+                    const y = 70 + Math.random() * Math.max(viewH - GROUND_H - 150, 120);
+                    airplanes.push({
+                        x: startX,
+                        prevX: startX,
+                        y,
+                        prevY: y,
+                        speed: LEVEL_CONFIG[currentLevel].speed * 1.48 + Math.random() * 35,
+                        w: 36,
+                        h: 16
                     });
                 }
 
@@ -685,16 +879,21 @@
                             prevX: x,
                             y,
                             prevY: y,
-                            vx: (Math.random() - 0.5) * 120 - 30,
-                            vy: (Math.random() - 0.5) * 100 - 20,
+                            vx: (Math.random() - 0.5) * 120 - 25,
+                            vy: (Math.random() - 0.5) * 100 - 15,
                             r: 3 + Math.random() * 3.5,
-                            life: 0.45 + Math.random() * 0.25,
-                            maxLife: 0.7,
+                            life: 0.45 + Math.random() * 0.22,
+                            maxLife: 0.67,
                             color: colors[i % colors.length]
                         });
                     }
                 }
 
+                /**
+                 * ==========================================================
+                 * 8. 게임 액션 (점프, 게임 오버, 리셋)
+                 * ==========================================================
+                 */
                 function flap() {
                     audio.unlock();
 
@@ -732,17 +931,18 @@
                     hudBestEl.textContent = String(bestScore);
                     finalScoreEl.textContent = String(score);
                     finalBestEl.textContent = String(bestScore);
+                    finalLevelEl.textContent = `Lv.${currentLevel}`;
                     newBestBadge.classList.toggle('hidden', !isNew);
 
-                    if (score >= 20) {
+                    if (score >= 30) {
                         resultEmojiEl.textContent = '👑';
-                        resultCommentEl.textContent = '하늘의 전설 고양이예요!';
-                    } else if (score >= 10) {
+                        resultCommentEl.textContent = 'Lv.4 전설의 하늘 고양이예요!';
+                    } else if (score >= 20) {
                         resultEmojiEl.textContent = '😻';
-                        resultCommentEl.textContent = '구름 위를 날아다니는 솜씨!';
-                    } else if (score >= 5) {
+                        resultCommentEl.textContent = '먹구름까지 뚫은 대단한 솜씨!';
+                    } else if (score >= 10) {
                         resultEmojiEl.textContent = '😺';
-                        resultCommentEl.textContent = '좋아요! 점점 익숙해지고 있어요!';
+                        resultCommentEl.textContent = '무빙 파이프 돌파! 멋져요!';
                     } else {
                         resultEmojiEl.textContent = '😿';
                         resultCommentEl.textContent = '야옹~ 다시 한번 날아볼까요?';
@@ -754,9 +954,15 @@
                 function resetGame() {
                     state = 'ready';
                     score = 0;
+                    currentLevel = 1;
                     pipes = [];
+                    stormClouds = [];
+                    airplanes = [];
                     sparkles = [];
-                    pipeTimer = 0.5;
+                    pipeTimer = 0.6;
+                    cloudObstacleTimer = 3.2;
+                    planeTimer = 2.6;
+
                     cat.y = (viewH - GROUND_H) * 0.48;
                     cat.prevY = cat.y;
                     cat.vy = 0;
@@ -766,6 +972,8 @@
 
                     hudScoreEl.textContent = '0';
                     hudBestEl.textContent = String(bestScore);
+                    updateLevelUI();
+                    if (bannerLayer) bannerLayer.innerHTML = '';
                     gameoverModal.classList.add('hidden');
                     startOverlay.classList.remove('hidden');
 
@@ -774,21 +982,31 @@
 
                 /**
                  * ==========================================================
-                 * 6. 고정 타임스텝 물리 업데이트 (FIXED_DT = 1/120s)
+                 * 9. 120Hz 고정 물리 업데이트 (FIXED_DT = 1/120s)
                  * ==========================================================
                  */
                 function fixedUpdate(dt) {
+                    const cfg = LEVEL_CONFIG[currentLevel];
+
                     prevWorldTime = worldTime;
+                    prevGroundOffset = groundOffset;
                     cat.prevY = cat.y;
                     cat.prevAngle = cat.angle;
                     cat.prevWingPhase = cat.wingPhase;
                     cat.prevTailPhase = cat.tailPhase;
 
-                    for (let i = 0; i < clouds.length; i++) {
-                        clouds[i].prevX = clouds[i].x;
-                    }
+                    for (let i = 0; i < clouds.length; i++) clouds[i].prevX = clouds[i].x;
                     for (let i = 0; i < pipes.length; i++) {
                         pipes[i].prevX = pipes[i].x;
+                        pipes[i].prevTopH = pipes[i].topH;
+                    }
+                    for (let i = 0; i < stormClouds.length; i++) {
+                        stormClouds[i].prevX = stormClouds[i].x;
+                        stormClouds[i].prevY = stormClouds[i].y;
+                    }
+                    for (let i = 0; i < airplanes.length; i++) {
+                        airplanes[i].prevX = airplanes[i].x;
+                        airplanes[i].prevY = airplanes[i].y;
                     }
                     for (let i = 0; i < sparkles.length; i++) {
                         sparkles[i].prevX = sparkles[i].x;
@@ -797,7 +1015,9 @@
 
                     if (state !== 'gameover') {
                         worldTime += dt;
-                        cat.tailPhase += dt * 7;
+                        cat.tailPhase += dt * 7.2;
+                        const bgSpeed = state === 'playing' ? cfg.speed : 110;
+                        groundOffset += bgSpeed * dt;
 
                         for (let i = 0; i < clouds.length; i++) {
                             const c = clouds[i];
@@ -816,9 +1036,7 @@
                         s.x += s.vx * dt;
                         s.y += s.vy * dt;
                         s.life -= dt;
-                        if (s.life <= 0) {
-                            sparkles.splice(i, 1);
-                        }
+                        if (s.life <= 0) sparkles.splice(i, 1);
                     }
 
                     if (state === 'ready') {
@@ -831,15 +1049,42 @@
                         cat.wingPhase += dt * (cat.vy < 0 ? 22 : 10);
                         cat.angle = Math.max(-0.42, Math.min(cat.vy / 580, 0.72));
 
+                        // 파이프 스폰
                         pipeTimer -= dt;
                         if (pipeTimer <= 0) {
                             spawnPipe();
-                            pipeTimer = PIPE_INTERVAL;
+                            pipeTimer = cfg.interval;
                         }
 
+                        // Lv.3 이상: 먹구름 스폰
+                        if (currentLevel >= 3) {
+                            cloudObstacleTimer -= dt;
+                            if (cloudObstacleTimer <= 0) {
+                                spawnStormCloud();
+                                cloudObstacleTimer = currentLevel >= 4 ? 3.2 : 4.2;
+                            }
+                        }
+
+                        // Lv.4: 종이비행기 스폰
+                        if (currentLevel >= 4) {
+                            planeTimer -= dt;
+                            if (planeTimer <= 0) {
+                                spawnAirplane();
+                                planeTimer = 2.6 + Math.random() * 1.4;
+                            }
+                        }
+
+                        // 파이프 이동 및 충돌
                         for (let i = pipes.length - 1; i >= 0; i--) {
                             const p = pipes[i];
-                            p.x -= PIPE_SPEED * dt;
+                            p.x -= cfg.speed * dt;
+
+                            if (p.isMoving) {
+                                const minTop = 52;
+                                const maxTop = viewH - GROUND_H - p.gap - 52;
+                                const nextTop = p.baseTopH + Math.sin(worldTime * p.moveFreq + p.phase) * p.moveAmp;
+                                p.topH = Math.max(minTop, Math.min(maxTop, nextTop));
+                            }
 
                             if (!p.passed && p.x + PIPE_WIDTH < cat.x - cat.r) {
                                 p.passed = true;
@@ -847,22 +1092,53 @@
                                 hudScoreEl.textContent = String(score);
                                 audio.playScore();
                                 spawnSparkles(cat.x + 12, cat.y - 12, 6);
+
+                                const newLevel = getLevelFromScore(score);
+                                if (newLevel > currentLevel) {
+                                    currentLevel = newLevel;
+                                    updateLevelUI();
+                                    audio.playLevelUp();
+                                    showLevelBanner(LEVEL_CONFIG[currentLevel].banner);
+                                }
                             }
 
-                            const hitMargin = 4;
+                            const hitMargin = 4.5;
                             const inX = (cat.x + cat.r - hitMargin > p.x) && (cat.x - cat.r + hitMargin < p.x + PIPE_WIDTH);
                             const inTop = (cat.y - cat.r + hitMargin < p.topH);
-                            const inBot = (cat.y + cat.r - hitMargin > p.topH + PIPE_GAP);
-
+                            const inBot = (cat.y + cat.r - hitMargin > p.topH + p.gap);
                             if (inX && (inTop || inBot)) {
                                 triggerGameOver();
                             }
 
-                            if (p.x < -PIPE_WIDTH - 20) {
-                                pipes.splice(i, 1);
-                            }
+                            if (p.x < -PIPE_WIDTH - 24) pipes.splice(i, 1);
                         }
 
+                        // 먹구름 이동 및 충돌
+                        for (let i = stormClouds.length - 1; i >= 0; i--) {
+                            const sc = stormClouds[i];
+                            sc.x -= sc.speed * dt;
+                            sc.y = sc.baseY + Math.sin(worldTime * 3.0 + sc.phase) * 16;
+
+                            const dist = Math.hypot(cat.x - sc.x, cat.y - sc.y);
+                            if (dist < cat.r + sc.r - 6) {
+                                triggerGameOver();
+                            }
+                            if (sc.x < -70) stormClouds.splice(i, 1);
+                        }
+
+                        // 종이비행기 이동 및 충돌
+                        for (let i = airplanes.length - 1; i >= 0; i--) {
+                            const ap = airplanes[i];
+                            ap.x -= ap.speed * dt;
+                            const distX = Math.abs(cat.x - ap.x);
+                            const distY = Math.abs(cat.y - ap.y);
+                            if (distX < cat.r + ap.w * 0.42 && distY < cat.r + ap.h * 0.45) {
+                                triggerGameOver();
+                            }
+                            if (ap.x < -70) airplanes.splice(i, 1);
+                        }
+
+                        // 바닥/천장 경계
                         if (cat.y + cat.r > viewH - GROUND_H) {
                             cat.y = viewH - GROUND_H - cat.r;
                             triggerGameOver();
@@ -875,14 +1151,14 @@
                         if (cat.y + cat.r < viewH - GROUND_H) {
                             cat.vy += GRAVITY * dt;
                             cat.y = Math.min(viewH - GROUND_H - cat.r, cat.y + cat.vy * dt);
-                            cat.angle = Math.min(cat.angle + dt * 3, 1.1);
+                            cat.angle = Math.min(cat.angle + dt * 3, 1.15);
                         }
                     }
                 }
 
                 /**
                  * ==========================================================
-                 * 7. 보간(alpha) 기반 서브픽셀 드로잉 함수
+                 * 10. 보간(alpha) 기반 고화질 렌더링
                  * ==========================================================
                  */
                 const lerp = (a, b, t) => a + (b - a) * t;
@@ -894,14 +1170,14 @@
                     // 햇님
                     ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
                     ctx.beginPath();
-                    ctx.arc(viewW - 58, 68, 42, 0, Math.PI * 2);
+                    ctx.arc(viewW - 58, 70, 42, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.fillStyle = '#fef08a';
                     ctx.beginPath();
-                    ctx.arc(viewW - 58, 68, 26, 0, Math.PI * 2);
+                    ctx.arc(viewW - 58, 70, 26, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // 구름 (서브픽셀 선형 보간 이동)
+                    // 구름
                     ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
                     for (let i = 0; i < clouds.length; i++) {
                         const c = clouds[i];
@@ -913,35 +1189,36 @@
                         ctx.fill();
                     }
 
-                    // 캐싱된 먼 언덕 Path2D
+                    // 캐싱된 언덕
                     ctx.fillStyle = '#a7f3d0';
                     if (cachedHillPath) {
                         ctx.fill(cachedHillPath);
-                    } else {
-                        ctx.beginPath();
-                        ctx.moveTo(0, viewH - GROUND_H);
-                        ctx.quadraticCurveTo(viewW * 0.25, viewH - GROUND_H - 58, viewW * 0.55, viewH - GROUND_H - 18);
-                        ctx.quadraticCurveTo(viewW * 0.82, viewH - GROUND_H - 68, viewW, viewH - GROUND_H - 22);
-                        ctx.lineTo(viewW, viewH - GROUND_H);
-                        ctx.closePath();
-                        ctx.fill();
                     }
                 }
 
-                function drawGround(interpTime) {
+                function drawGround(interpOffset) {
                     const gy = viewH - GROUND_H;
-
                     ctx.fillStyle = '#86efac';
                     ctx.fillRect(0, gy, viewW, 20);
-
                     ctx.fillStyle = '#fde68a';
                     ctx.fillRect(0, gy + 20, viewW, GROUND_H - 20);
 
+                    const offset = interpOffset % 40;
                     ctx.fillStyle = '#4ade80';
-                    const offset = (interpTime * PIPE_SPEED) % 40;
                     for (let x = -offset - 20; x < viewW + 40; x += 40) {
                         ctx.beginPath();
                         ctx.arc(x, gy + 18, 12, 0, Math.PI, true);
+                        ctx.fill();
+                    }
+
+                    // 작은 꽃 디테일
+                    const fOffset = interpOffset % 288;
+                    for (let i = 0; i < flowers.length; i++) {
+                        const f = flowers[i];
+                        const fx = ((f.x - fOffset) % (viewW + 40) + (viewW + 40)) % (viewW + 40) - 20;
+                        ctx.fillStyle = f.color;
+                        ctx.beginPath();
+                        ctx.arc(fx, gy + f.yOffset, 3, 0, Math.PI * 2);
                         ctx.fill();
                     }
 
@@ -953,19 +1230,26 @@
                     for (let i = 0; i < pipes.length; i++) {
                         const p = pipes[i];
                         const x = lerp(p.prevX, p.x, alpha);
-                        const topH = p.topH;
-                        const botY = topH + PIPE_GAP;
+                        const topH = lerp(p.prevTopH, p.topH, alpha);
+                        const botY = topH + p.gap;
                         const botH = viewH - GROUND_H - botY;
 
                         const drawRoundedPipe = (px, py, pw, ph, isTop) => {
                             const grad = ctx.createLinearGradient(px, 0, px + pw, 0);
-                            grad.addColorStop(0, '#fbcfe8');
-                            grad.addColorStop(0.35, '#ffffff');
-                            grad.addColorStop(0.75, '#f9a8d4');
-                            grad.addColorStop(1, '#f472b6');
+                            if (p.isMoving) {
+                                grad.addColorStop(0, '#c4b5fd');
+                                grad.addColorStop(0.35, '#ffffff');
+                                grad.addColorStop(0.75, '#a78bfa');
+                                grad.addColorStop(1, '#8b5cf6');
+                            } else {
+                                grad.addColorStop(0, '#fbcfe8');
+                                grad.addColorStop(0.35, '#ffffff');
+                                grad.addColorStop(0.75, '#f9a8d4');
+                                grad.addColorStop(1, '#f472b6');
+                            }
 
                             ctx.fillStyle = grad;
-                            ctx.strokeStyle = '#db2777';
+                            ctx.strokeStyle = p.isMoving ? '#6d28d9' : '#db2777';
                             ctx.lineWidth = 2.5;
                             ctx.beginPath();
                             ctx.roundRect(px, py, pw, ph, 10);
@@ -982,6 +1266,84 @@
 
                         drawRoundedPipe(x, -10, PIPE_WIDTH, topH + 10, true);
                         drawRoundedPipe(x, botY, PIPE_WIDTH, botH + 10, false);
+                    }
+                }
+
+                function drawStormClouds(alpha) {
+                    for (let i = 0; i < stormClouds.length; i++) {
+                        const sc = stormClouds[i];
+                        const sx = lerp(sc.prevX, sc.x, alpha);
+                        const sy = lerp(sc.prevY, sc.y, alpha);
+
+                        ctx.save();
+                        ctx.translate(sx, sy);
+
+                        // 먹구름 몸체
+                        ctx.fillStyle = '#475569';
+                        ctx.strokeStyle = '#1e293b';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(-14, 4, 14, 0, Math.PI * 2);
+                        ctx.arc(0, -5, 18, 0, Math.PI * 2);
+                        ctx.arc(16, 4, 14, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // 작은 번개 포인트
+                        ctx.fillStyle = '#fde047';
+                        ctx.beginPath();
+                        ctx.moveTo(2, 6);
+                        ctx.lineTo(-4, 16);
+                        ctx.lineTo(1, 16);
+                        ctx.lineTo(-2, 25);
+                        ctx.lineTo(6, 13);
+                        ctx.lineTo(1, 13);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // 귀여운 뾰로통 눈
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.arc(-6, 1, 2.2, 0, Math.PI * 2);
+                        ctx.arc(6, 1, 2.2, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.restore();
+                    }
+                }
+
+                function drawAirplanes(alpha) {
+                    for (let i = 0; i < airplanes.length; i++) {
+                        const ap = airplanes[i];
+                        const ax = lerp(ap.prevX, ap.x, alpha);
+                        const ay = lerp(ap.prevY, ap.y, alpha);
+
+                        ctx.save();
+                        ctx.translate(ax, ay);
+
+                        // 왼쪽으로 날아가는 빨간 종이비행기
+                        ctx.fillStyle = '#ef4444';
+                        ctx.strokeStyle = '#991b1b';
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.moveTo(-20, 0);
+                        ctx.lineTo(18, -11);
+                        ctx.lineTo(11, 0);
+                        ctx.lineTo(18, 10);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // 안쪽 접힌 면
+                        ctx.fillStyle = '#fca5a5';
+                        ctx.beginPath();
+                        ctx.moveTo(-20, 0);
+                        ctx.lineTo(11, 0);
+                        ctx.lineTo(18, 10);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.restore();
                     }
                 }
 
@@ -1006,12 +1368,13 @@
                     const cAngle = lerp(cat.prevAngle, cat.angle, alpha);
                     const cWing = lerp(cat.prevWingPhase, cat.wingPhase, alpha);
                     const cTail = lerp(cat.prevTailPhase, cat.tailPhase, alpha);
+                    const isFalling = !cat.hurt && state === 'playing' && cat.vy > 190;
 
                     ctx.save();
                     ctx.translate(cat.x, cy);
                     ctx.rotate(cAngle);
 
-                    // 1) 살랑거리는 꼬리
+                    // 1) 꼬리
                     const tailSwing = Math.sin(cTail) * 0.35;
                     ctx.save();
                     ctx.translate(-18, 2);
@@ -1039,8 +1402,8 @@
                     ctx.stroke();
                     ctx.restore();
 
-                    // 3) 뾰족한 고양이 귀
-                    const earDrop = cat.hurt ? 0.28 : 0;
+                    // 3) 고양이 귀 (충돌 시 축 처짐)
+                    const earDrop = cat.hurt ? 0.32 : 0;
                     const drawEar = (ex, rot) => {
                         ctx.save();
                         ctx.translate(ex, -14);
@@ -1068,7 +1431,7 @@
                     drawEar(-9, -0.22 - earDrop);
                     drawEar(8, 0.22 + earDrop);
 
-                    // 4) 통통한 아기 고양이 몸통
+                    // 4) 통통한 크림/오렌지 태비 몸통
                     ctx.fillStyle = '#fcd34d';
                     ctx.strokeStyle = '#b45309';
                     ctx.lineWidth = 2.4;
@@ -1088,28 +1451,32 @@
                     ctx.lineWidth = 2.2;
                     ctx.lineCap = 'round';
                     ctx.beginPath();
-                    ctx.moveTo(-2, -16);
-                    ctx.lineTo(-2, -11);
-                    ctx.moveTo(3, -15.5);
-                    ctx.lineTo(2.5, -10.5);
-                    ctx.moveTo(8, -14);
-                    ctx.lineTo(6.5, -9.5);
+                    ctx.moveTo(-2, -16); ctx.lineTo(-2, -11);
+                    ctx.moveTo(3, -15.5); ctx.lineTo(2.5, -10.5);
+                    ctx.moveTo(8, -14); ctx.lineTo(6.5, -9.5);
                     ctx.stroke();
 
-                    // 7) 눈 (평소: 큰 반짝이는 눈 / 충돌 시: >_< 표정)
+                    // 7) 동적 표정 (충돌: >_<, 하강: 놀람, 기본/점프: 반짝이는 큰 눈)
                     if (cat.hurt) {
                         ctx.strokeStyle = '#451a03';
                         ctx.lineWidth = 2.4;
                         ctx.beginPath();
-                        ctx.moveTo(1, -6);
-                        ctx.lineTo(5, -3);
-                        ctx.lineTo(1, 0);
+                        ctx.moveTo(1, -6); ctx.lineTo(5, -3); ctx.lineTo(1, 0);
+                        ctx.moveTo(15, -6); ctx.lineTo(11, -3); ctx.lineTo(15, 0);
                         ctx.stroke();
-                        ctx.beginPath();
-                        ctx.moveTo(15, -6);
-                        ctx.lineTo(11, -3);
-                        ctx.lineTo(15, 0);
-                        ctx.stroke();
+                    } else if (isFalling) {
+                        const drawSurpriseEye = (ex, ey) => {
+                            ctx.fillStyle = '#1e293b';
+                            ctx.beginPath();
+                            ctx.arc(ex, ey, 4.1, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath();
+                            ctx.arc(ex + 1, ey - 1.5, 1.6, 0, Math.PI * 2);
+                            ctx.fill();
+                        };
+                        drawSurpriseEye(4, -3.5);
+                        drawSurpriseEye(13.5, -3.5);
                     } else {
                         const drawEye = (ex, ey) => {
                             ctx.fillStyle = '#1e293b';
@@ -1132,29 +1499,34 @@
                     ctx.ellipse(17, 2, 3.5, 2.3, 0, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // 9) 코와 ㅅ자 입
+                    // 9) 코와 ㅅ자 입 (하강 시 동그란 입)
                     ctx.fillStyle = '#fb7185';
                     ctx.beginPath();
                     ctx.arc(9.5, 0.5, 1.8, 0, Math.PI * 2);
                     ctx.fill();
 
-                    ctx.strokeStyle = '#78350f';
-                    ctx.lineWidth = 1.6;
-                    ctx.beginPath();
-                    ctx.moveTo(9.5, 2.2);
-                    ctx.quadraticCurveTo(7.5, 5.2, 5.5, 3.8);
-                    ctx.moveTo(9.5, 2.2);
-                    ctx.quadraticCurveTo(11.5, 5.2, 13.5, 3.8);
-                    ctx.stroke();
+                    if (isFalling) {
+                        ctx.fillStyle = '#be123c';
+                        ctx.beginPath();
+                        ctx.arc(9.5, 4.2, 2.1, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.strokeStyle = '#78350f';
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(9.5, 2.2);
+                        ctx.quadraticCurveTo(7.5, 5.2, 5.5, 3.8);
+                        ctx.moveTo(9.5, 2.2);
+                        ctx.quadraticCurveTo(11.5, 5.2, 13.5, 3.8);
+                        ctx.stroke();
+                    }
 
                     // 10) 수염
                     ctx.strokeStyle = '#92400e';
                     ctx.lineWidth = 1.2;
                     ctx.beginPath();
-                    ctx.moveTo(15, 0.5);
-                    ctx.lineTo(22, -1);
-                    ctx.moveTo(15, 3);
-                    ctx.lineTo(22, 4);
+                    ctx.moveTo(15, 0.5); ctx.lineTo(22, -1);
+                    ctx.moveTo(15, 3);   ctx.lineTo(22, 4);
                     ctx.stroke();
 
                     // 11) 앞쪽 천사 날개
@@ -1175,7 +1547,7 @@
 
                 /**
                  * ==========================================================
-                 * 8. 메인 루프 (Fixed Timestep Accumulator + Alpha 보간 + FPS 배지)
+                 * 11. 메인 루프 (120Hz 누적기 + 선형 보간 + FPS 배지)
                  * ==========================================================
                  */
                 function loop(timestamp) {
@@ -1188,26 +1560,26 @@
                     fpsFrames++;
                     fpsTimer += rawDt;
                     if (fpsTimer >= 0.5) {
-                        const currentFps = Math.round(fpsFrames / fpsTimer);
-                        if (hudFpsEl) hudFpsEl.textContent = `${currentFps} FPS`;
+                        const fps = Math.round(fpsFrames / fpsTimer);
+                        if (hudFpsEl) hudFpsEl.textContent = `${fps} FPS`;
                         fpsFrames = 0;
                         fpsTimer = 0;
                     }
 
-                    // 고정 타임스텝 누적기 실행
                     accumulator += frameDt;
                     while (accumulator >= FIXED_DT) {
                         fixedUpdate(FIXED_DT);
                         accumulator -= FIXED_DT;
                     }
 
-                    // 다음 물리 스텝까지의 비율(0.0 ~ 1.0)로 부드러운 선형 보간
                     const alpha = accumulator / FIXED_DT;
-                    const interpWorldTime = lerp(prevWorldTime, worldTime, alpha);
+                    const interpGroundOffset = lerp(prevGroundOffset, groundOffset, alpha);
 
                     drawBackground(alpha);
                     drawPipes(alpha);
-                    drawGround(interpWorldTime);
+                    drawStormClouds(alpha);
+                    drawAirplanes(alpha);
+                    drawGround(interpGroundOffset);
                     drawSparkles(alpha);
                     drawCat(alpha);
 
@@ -1216,7 +1588,7 @@
 
                 /**
                  * ==========================================================
-                 * 9. 이벤트 리스너 안전 등록
+                 * 12. 이벤트 리스너 등록
                  * ==========================================================
                  */
                 window.addEventListener('resize', resizeCanvas);
@@ -1249,8 +1621,10 @@
                 sfxBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     const isOn = audio.toggleSfx();
-                    iconSfxOn.classList.toggle('hidden', !isOn);
-                    iconSfxOff.classList.toggle('hidden', isOn);
+                    sfxIcon.textContent = isOn ? '🔊' : '🔇';
+                    sfxLabel.textContent = isOn ? 'SFX ON' : 'SFX OFF';
+                    sfxBtn.classList.toggle('bg-white/25', isOn);
+                    sfxBtn.classList.toggle('bg-slate-900/30', !isOn);
                 });
 
                 shareBtn.addEventListener('click', (e) => {
@@ -1266,11 +1640,13 @@
 
                 // 초기화 및 루프 시작
                 hudBestEl.textContent = String(bestScore);
+                updateLevelUI();
                 initClouds();
+                initFlowers();
                 resizeCanvas();
                 requestAnimationFrame(loop);
             } catch (err) {
-                console.error('게임 초기화 중 오류:', err);
+                console.error('Flappy Cat init error:', err);
             }
         });
     </script>
