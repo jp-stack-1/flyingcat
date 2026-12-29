@@ -6,7 +6,7 @@
     <title>하늘을 나는 고양이 (Flappy Cat)</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 둥글고 귀여운 한글 폰트 (Jua & Noto Sans KR) -->
+    <!-- 둥글고 귀여운 폰트 (Jua & Noto Sans KR) -->
     <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
         body {
@@ -71,31 +71,38 @@
         }
     </style>
 </head>
-<body class="bg-gradient-to-b from-sky-200 via-pink-100 to-amber-100 min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-slate-800">
+<body class="bg-gradient-to-b from-pink-100 via-sky-100 to-amber-50 min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-slate-800">
 
-    <!-- 메인 게임 카드 -->
+    <!-- 전체 게임 카드 래퍼 -->
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-white flex flex-col">
 
-        <!-- 상단 헤더 & BGM / SFX 토글 바 -->
-        <header class="bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 text-white px-3.5 py-2.5 flex items-center justify-between shadow-md z-10">
-            <div class="flex items-center gap-2">
-                <span class="text-2xl drop-shadow-sm" aria-hidden="true">🐱</span>
-                <div>
-                    <h1 class="font-cute text-lg sm:text-xl leading-none tracking-wide drop-shadow-sm">하늘을 나는 고양이</h1>
-                    <p class="text-[10px] text-white/90 font-bold mt-0.5">Flappy Cat · 120Hz Smooth</p>
+        <!-- 상단 헤더 & 언어 선택 / BGM / SFX 토글 바 -->
+        <header class="bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 text-white px-3.5 py-2.5 flex items-center justify-between shadow-md z-10 gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-2xl drop-shadow-sm shrink-0" aria-hidden="true">🐱</span>
+                <div class="min-w-0">
+                    <h1 id="header-title" class="font-cute text-lg sm:text-xl leading-none tracking-wide drop-shadow-sm truncate">하늘을 나는 고양이</h1>
+                    <p id="header-subtitle" class="text-[10px] text-white/90 font-bold mt-0.5 truncate">Flappy Cat</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- 4개 국어 선택 드롭다운 -->
+                <select id="langSelect" aria-label="Language" class="bg-white/25 hover:bg-white/35 text-white text-[11px] font-black px-2 py-1.5 rounded-xl border border-white/40 shadow-sm outline-none cursor-pointer">
+                    <option value="ko" class="text-slate-800">한국어</option>
+                    <option value="en" class="text-slate-800">English</option>
+                    <option value="ja" class="text-slate-800">日本語</option>
+                    <option value="zh" class="text-slate-800">中文</option>
+                </select>
                 <!-- BGM ON/OFF 토글 -->
-                <button id="bgm-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 border border-white/40 shadow-sm" title="배경음악 켜기/끄기">
+                <button id="bgm-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 border border-white/40 shadow-sm" title="BGM">
                     <span id="bgm-icon">🎵</span>
-                    <span id="bgm-label">BGM ON</span>
+                    <span id="bgm-label" class="hidden sm:inline">BGM ON</span>
                 </button>
                 <!-- SFX ON/OFF 토글 -->
-                <button id="sfx-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 border border-white/40 shadow-sm" title="효과음 켜기/끄기">
+                <button id="sfx-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 border border-white/40 shadow-sm" title="SFX">
                     <span id="sfx-icon">🔊</span>
-                    <span id="sfx-label">SFX ON</span>
+                    <span id="sfx-label" class="hidden sm:inline">SFX ON</span>
                 </button>
             </div>
         </header>
@@ -108,7 +115,7 @@
             <div class="absolute top-3 left-0 right-0 px-3 flex items-start justify-between pointer-events-none z-10">
                 <div class="flex flex-col gap-1">
                     <div class="bg-white/80 backdrop-blur-sm px-2.5 py-1 rounded-2xl border-2 border-white shadow-sm">
-                        <div class="text-[9px] font-black text-rose-500 leading-none">BEST</div>
+                        <div id="hud-best-label" class="text-[9px] font-black text-rose-500 leading-none">BEST</div>
                         <div id="hud-best" class="font-cute text-lg text-slate-800 leading-tight">0</div>
                     </div>
                     <div id="hud-level" class="bg-gradient-to-r from-emerald-400 to-teal-400 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center">
@@ -137,12 +144,15 @@
 
             <!-- 시작 대기 화면 오버레이 -->
             <div id="start-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-6 pointer-events-none z-10">
-                <div class="bg-white/85 backdrop-blur-sm rounded-3xl px-6 py-4 border-4 border-white shadow-xl text-center float-slow mt-32">
-                    <div class="font-cute text-xl text-rose-500 mb-1">화면을 터치해서 날아보세요!</div>
-                    <p class="text-xs font-bold text-slate-500">
-                        클릭 · 터치 · <span class="bg-pink-100 text-rose-600 px-1.5 py-0.5 rounded-md">Space</span> / <span class="bg-pink-100 text-rose-600 px-1.5 py-0.5 rounded-md">↑</span>
+                <div class="bg-white/88 backdrop-blur-sm rounded-3xl px-6 py-4 border-4 border-white shadow-xl text-center float-slow mt-32 pointer-events-auto">
+                    <div id="start-title" class="font-cute text-xl text-rose-500 mb-1">화면을 터치해서 날아보세요!</div>
+                    <p class="text-xs font-bold text-slate-500 mb-3">
+                        <span id="start-controls">클릭 · 터치 ·</span> <span class="bg-pink-100 text-rose-600 px-1.5 py-0.5 rounded-md">Space</span> / <span class="bg-pink-100 text-rose-600 px-1.5 py-0.5 rounded-md">↑</span>
                     </p>
-                    <p class="text-[11px] font-bold text-amber-500 mt-1.5">🎵 첫 터치 시 동요 BGM이 시작돼요</p>
+                    <button id="start-btn" type="button" class="game-btn px-6 py-2 bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-cute text-lg rounded-2xl shadow-md shadow-pink-400/30">
+                        시작하기 🐾
+                    </button>
+                    <p id="start-bgm-hint" class="text-[11px] font-bold text-amber-500 mt-2">🎵 첫 터치 시 동요 BGM이 시작돼요</p>
                 </div>
             </div>
 
@@ -150,20 +160,20 @@
             <div id="gameover-modal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 z-30">
                 <div class="pop-in bg-white rounded-3xl p-5 w-full max-w-[300px] text-center shadow-2xl border-4 border-pink-300">
                     <div id="result-emoji" class="text-5xl mb-1">😿</div>
-                    <h2 class="font-cute text-2xl text-slate-800">앗! 콩 부딪혔어요</h2>
+                    <h2 id="gameover-title" class="font-cute text-2xl text-slate-800">앗! 콩 부딪혔어요</h2>
                     <p id="result-comment" class="text-xs font-bold text-rose-500 mb-3">조금만 더 힘내볼까요?</p>
 
                     <div class="bg-pink-50 rounded-2xl p-3 mb-3 border-2 border-pink-100 grid grid-cols-3 gap-1 items-center">
                         <div>
-                            <div class="text-[10px] font-bold text-slate-500">점수</div>
+                            <div id="label-score" class="text-[10px] font-bold text-slate-500">점수</div>
                             <div id="final-score" class="font-cute text-2xl text-rose-500">0</div>
                         </div>
                         <div class="border-x border-pink-200 px-1">
-                            <div class="text-[10px] font-bold text-slate-500">최고</div>
+                            <div id="label-best" class="text-[10px] font-bold text-slate-500">최고</div>
                             <div id="final-best" class="font-cute text-2xl text-amber-500">0</div>
                         </div>
                         <div>
-                            <div class="text-[10px] font-bold text-slate-500">도달</div>
+                            <div id="label-reached" class="text-[10px] font-bold text-slate-500">도달</div>
                             <div id="final-level" class="font-cute text-xl text-emerald-600">Lv.1</div>
                         </div>
                     </div>
@@ -186,7 +196,7 @@
 
         <!-- 하단 난이도 안내 바 -->
         <footer class="bg-pink-50/95 border-t border-pink-100 px-3 py-2 text-center">
-            <p class="text-[10px] sm:text-[11px] font-bold text-slate-500 leading-snug">
+            <p id="footer-guide" class="text-[10px] sm:text-[11px] font-bold text-slate-500 leading-snug">
                 10점: 무빙파이프 · 20점: 먹구름 · 30점: 빨간비행기<br>
                 40점: 노을·기류 · 50점: 지그재그비행기 · 60점: 밤하늘·달빛
             </p>
@@ -497,14 +507,26 @@
                 const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
                 const wrapper = document.getElementById('canvas-wrapper');
 
+                const headerTitleEl = document.getElementById('header-title');
+                const headerSubtitleEl = document.getElementById('header-subtitle');
+                const langSelect = document.getElementById('langSelect');
                 const hudScoreEl = document.getElementById('hud-score');
+                const hudBestLabelEl = document.getElementById('hud-best-label');
                 const hudBestEl = document.getElementById('hud-best');
                 const hudLevelEl = document.getElementById('hud-level');
                 const hudWindBadgeEl = document.getElementById('hud-wind-badge');
                 const hudFpsEl = document.getElementById('hud-fps');
                 const bannerLayer = document.getElementById('banner-layer');
                 const startOverlay = document.getElementById('start-overlay');
+                const startTitleEl = document.getElementById('start-title');
+                const startControlsEl = document.getElementById('start-controls');
+                const startBtn = document.getElementById('start-btn');
+                const startBgmHintEl = document.getElementById('start-bgm-hint');
                 const gameoverModal = document.getElementById('gameover-modal');
+                const gameoverTitleEl = document.getElementById('gameover-title');
+                const labelScoreEl = document.getElementById('label-score');
+                const labelBestEl = document.getElementById('label-best');
+                const labelReachedEl = document.getElementById('label-reached');
                 const finalScoreEl = document.getElementById('final-score');
                 const finalBestEl = document.getElementById('final-best');
                 const finalLevelEl = document.getElementById('final-level');
@@ -513,6 +535,7 @@
                 const resultCommentEl = document.getElementById('result-comment');
                 const shareBtn = document.getElementById('share-btn');
                 const restartBtn = document.getElementById('restart-btn');
+                const footerGuideEl = document.getElementById('footer-guide');
 
                 const bgmBtn = document.getElementById('bgm-btn');
                 const bgmIcon = document.getElementById('bgm-icon');
@@ -525,13 +548,260 @@
 
                 /**
                  * ==========================================================
-                 * 3. 게임 상수, 120Hz 고정 타임스텝, Lv.1 ~ Lv.7 설정
+                 * 3. 다국어(ko, en, ja, zh) 번역 사전 및 적용 로직
                  * ==========================================================
                  */
-                let viewW = 400;
-                let viewH = 540;
-                const GROUND_H = 74;
+                const I18N = {
+                    ko: {
+                        docTitle: '하늘을 나는 고양이 (Flappy Cat)',
+                        headerTitle: '하늘을 나는 고양이',
+                        headerSubtitle: 'Flappy Cat',
+                        hudBestLabel: 'BEST',
+                        bgmOn: 'BGM ON',
+                        bgmOff: 'BGM OFF',
+                        sfxOn: 'SFX ON',
+                        sfxOff: 'SFX OFF',
+                        startTitle: '화면을 터치해서 날아보세요!',
+                        startControls: '클릭 · 터치 ·',
+                        startBtn: '시작하기 🐾',
+                        startBgmHint: '🎵 첫 터치 시 동요 BGM이 시작돼요',
+                        gameoverTitle: '앗! 콩 부딪혔어요',
+                        labelScore: '점수',
+                        labelBest: '최고',
+                        labelReached: '도달',
+                        newBest: '🎉 최고 기록 갱신!',
+                        shareBtn: '📋 내 점수 & 링크 복사하기',
+                        shareCopied: '✅ 복사 완료!',
+                        restartBtn: '다시 날아보기 🐾',
+                        footerGuide: '10점: 무빙파이프 · 20점: 먹구름 · 30점: 빨간비행기<br>40점: 노을·기류 · 50점: 지그재그비행기 · 60점: 밤하늘·달빛',
+                        windUp: '↑ 상승 기류',
+                        windDown: '↓ 하강 기류',
+                        levels: {
+                            1: { label: 'Lv.1 평온', banner: '' },
+                            2: { label: 'Lv.2 무빙파이프', banner: 'Lv.2 무빙 파이프 등장!' },
+                            3: { label: 'Lv.3 먹구름', banner: 'Lv.3 먹구름 방해물 등장!' },
+                            4: { label: 'Lv.4 빨간비행기', banner: 'Lv.4 빨간 종이비행기 & 고속!' },
+                            5: { label: 'Lv.5 노을·기류', banner: 'Lv.5 노을 하늘 & 상승·하강 기류!' },
+                            6: { label: 'Lv.6 지그재그', banner: 'Lv.6 지그재그 종이비행기 등장!' },
+                            7: { label: 'Lv.7 밤하늘·달빛', banner: 'Lv.7 밤하늘 & 달빛 시야 제한!' }
+                        },
+                        comments: {
+                            60: 'Lv.7 달빛 밤하늘의 신화예요!',
+                            50: '지그재그 비행기까지 정복!',
+                            40: '노을 기류를 가르는 명냥이!',
+                            30: '대단해요! 빨간 비행기 돌파!',
+                            10: '무빙 파이프 돌파! 멋져요!',
+                            0: '야옹~ 다시 한번 날아볼까요?'
+                        },
+                        shareText: (s, lv, best, url) => [
+                            `🐱 하늘을 나는 고양이 (Flappy Cat) 기록`,
+                            `점수: ${s}점 · 도달 레벨: Lv.${lv} (최고: ${best}점)`,
+                            `무빙 파이프, 기류, 지그재그 비행기, 밤하늘 달빛 시야에 도전해 보세요!`,
+                            `👉 ${url}`
+                        ].join('\n')
+                    },
+                    en: {
+                        docTitle: 'Flappy Cat',
+                        headerTitle: 'Flappy Cat',
+                        headerSubtitle: 'Sky Adventure',
+                        hudBestLabel: 'BEST',
+                        bgmOn: 'BGM ON',
+                        bgmOff: 'BGM OFF',
+                        sfxOn: 'SFX ON',
+                        sfxOff: 'SFX OFF',
+                        startTitle: 'Tap to Fly!',
+                        startControls: 'Click · Tap ·',
+                        startBtn: 'Start Flying 🐾',
+                        startBgmHint: '🎵 Music starts on first tap',
+                        gameoverTitle: 'Oops! Bonked!',
+                        labelScore: 'Score',
+                        labelBest: 'Best',
+                        labelReached: 'Level',
+                        newBest: '🎉 New Best Score!',
+                        shareBtn: '📋 Copy Score & Link',
+                        shareCopied: '✅ Copied!',
+                        restartBtn: 'Fly Again 🐾',
+                        footerGuide: '10: Moving Pipes · 20: Storm Clouds · 30: Red Planes<br>40: Sunset & Wind · 50: Zigzag Planes · 60: Moonlight',
+                        windUp: '↑ Updraft',
+                        windDown: '↓ Downdraft',
+                        levels: {
+                            1: { label: 'Lv.1 Calm', banner: '' },
+                            2: { label: 'Lv.2 Moving', banner: 'Lv.2 Moving Pipes!' },
+                            3: { label: 'Lv.3 Clouds', banner: 'Lv.3 Storm Clouds Incoming!' },
+                            4: { label: 'Lv.4 Red Plane', banner: 'Lv.4 Red Planes & High Speed!' },
+                            5: { label: 'Lv.5 Sunset', banner: 'Lv.5 Sunset & Air Currents!' },
+                            6: { label: 'Lv.6 Zigzag', banner: 'Lv.6 Zigzag Paper Planes!' },
+                            7: { label: 'Lv.7 Night', banner: 'Lv.7 Night Sky & Moonlight!' }
+                        },
+                        comments: {
+                            60: 'Legend of the moonlit sky!',
+                            50: 'Zigzag planes conquered!',
+                            40: 'Master of the sunset winds!',
+                            30: 'Awesome! Passed the red planes!',
+                            10: 'Nice! Cleared moving pipes!',
+                            0: 'Meow~ Wanna try again?'
+                        },
+                        shareText: (s, lv, best, url) => [
+                            `🐱 Flappy Cat Score`,
+                            `Score: ${s} · Level: Lv.${lv} (Best: ${best})`,
+                            `Can you beat the moving pipes, wind, and moonlit night?`,
+                            `👉 ${url}`
+                        ].join('\n')
+                    },
+                    ja: {
+                        docTitle: '空飛ぶねこ (Flappy Cat)',
+                        headerTitle: '空飛ぶねこ',
+                        headerSubtitle: 'Flappy Cat',
+                        hudBestLabel: 'BEST',
+                        bgmOn: 'BGM ON',
+                        bgmOff: 'BGM OFF',
+                        sfxOn: 'SFX ON',
+                        sfxOff: 'SFX OFF',
+                        startTitle: '画面をタップして飛ぼう！',
+                        startControls: 'クリック · タップ ·',
+                        startBtn: 'スタート 🐾',
+                        startBgmHint: '🎵 最初のタップでBGMが流れます',
+                        gameoverTitle: 'あっ！ぶつかっちゃった',
+                        labelScore: 'スコア',
+                        labelBest: 'ベスト',
+                        labelReached: '到達',
+                        newBest: '🎉 ハイスコア更新！',
+                        shareBtn: '📋 スコアとリンクをコピー',
+                        shareCopied: '✅ コピーしました！',
+                        restartBtn: 'もう一回飛ぶ 🐾',
+                        footerGuide: '10点: 動く土管 · 20点: 雨雲 · 30点: 赤い飛行機<br>40点: 夕焼け気流 · 50点: ジグザグ機 · 60点: 月夜の空',
+                        windUp: '↑ 上昇気流',
+                        windDown: '↓ 下降気流',
+                        levels: {
+                            1: { label: 'Lv.1 平穏', banner: '' },
+                            2: { label: 'Lv.2 動く土管', banner: 'Lv.2 動く土管登場！' },
+                            3: { label: 'Lv.3 雨雲', banner: 'Lv.3 雨雲のお邪魔登場！' },
+                            4: { label: 'Lv.4 赤い機', banner: 'Lv.4 赤い紙飛行機＆高速！' },
+                            5: { label: 'Lv.5 夕焼け気流', banner: 'Lv.5 夕焼け空＆上昇・下降気流！' },
+                            6: { label: 'Lv.6 ジグザグ', banner: 'Lv.6 ジグザグ紙飛行機登場！' },
+                            7: { label: 'Lv.7 月夜の空', banner: 'Lv.7 夜空＆月明かり視界！' }
+                        },
+                        comments: {
+                            60: '月夜の空の伝説ニャ！',
+                            50: 'ジグザグ機も制覇！',
+                            40: '夕焼け気流を操る名ニャンコ！',
+                            30: 'すごい！赤い紙飛行機突破！',
+                            10: '動く土管クリア！いい感じ！',
+                            0: 'ニャ〜ん、もう一回挑戦する？'
+                        },
+                        shareText: (s, lv, best, url) => [
+                            `🐱 空飛ぶねこ (Flappy Cat) 記録`,
+                            `スコア: ${s}点 · 到達: Lv.${lv} (ベスト: ${best}点)`,
+                            `動く土管や気流、月夜の空に挑戦してみてね！`,
+                            `👉 ${url}`
+                        ].join('\n')
+                    },
+                    zh: {
+                        docTitle: '飞天小猫 (Flappy Cat)',
+                        headerTitle: '飞天小猫',
+                        headerSubtitle: 'Flappy Cat',
+                        hudBestLabel: 'BEST',
+                        bgmOn: 'BGM ON',
+                        bgmOff: 'BGM OFF',
+                        sfxOn: 'SFX ON',
+                        sfxOff: 'SFX OFF',
+                        startTitle: '点击屏幕开始飞翔！',
+                        startControls: '点击 · 触摸 ·',
+                        startBtn: '开始飞翔 🐾',
+                        startBgmHint: '🎵 首次点击将播放背景音乐',
+                        gameoverTitle: '哎呀！撞到啦',
+                        labelScore: '得分',
+                        labelBest: '最高',
+                        labelReached: '等级',
+                        newBest: '🎉 刷新最高分！',
+                        shareBtn: '📋 复制分数和链接',
+                        shareCopied: '✅ 已复制！',
+                        restartBtn: '再飞一次 🐾',
+                        footerGuide: '10分: 移动管道 · 20分: 乌云 · 30分: 红飞机<br>40分: 晚霞气流 · 50分: 曲线飞机 · 60分: 月夜',
+                        windUp: '↑ 上升气流',
+                        windDown: '↓ 下降气流',
+                        levels: {
+                            1: { label: 'Lv.1 平静', banner: '' },
+                            2: { label: 'Lv.2 移动管道', banner: 'Lv.2 移动管道出现！' },
+                            3: { label: 'Lv.3 乌云', banner: 'Lv.3 乌云障碍出现！' },
+                            4: { label: 'Lv.4 红飞机', banner: 'Lv.4 红色纸飞机＆加速！' },
+                            5: { label: 'Lv.5 晚霞气流', banner: 'Lv.5 晚霞天空＆升降气流！' },
+                            6: { label: 'Lv.6 曲线飞机', banner: 'Lv.6 曲线纸飞机出现！' },
+                            7: { label: 'Lv.7 月夜', banner: 'Lv.7 夜空＆月光视野限制！' }
+                        },
+                        comments: {
+                            60: '月夜天空的传说喵！',
+                            50: '连曲线飞机都征服啦！',
+                            40: '驾驭晚霞气流的飞猫大师！',
+                            30: '太棒了！突破红色纸飞机！',
+                            10: '不错！通过了移动管道！',
+                            0: '喵~ 再来试一次吧？'
+                        },
+                        shareText: (s, lv, best, url) => [
+                            `🐱 飞天小猫 (Flappy Cat) 战绩`,
+                            `得分: ${s}分 · 等级: Lv.${lv} (最高: ${best}分)`,
+                            `快来挑战移动管道、气流与月夜视野吧！`,
+                            `👉 ${url}`
+                        ].join('\n')
+                    }
+                };
 
+                function getSavedLang() {
+                    try {
+                        const v = localStorage.getItem('flappy_cat_lang');
+                        if (v && I18N[v]) return v;
+                    } catch (e) {}
+                    return 'ko';
+                }
+
+                let currentLang = getSavedLang();
+                function t() {
+                    return I18N[currentLang] || I18N.ko;
+                }
+
+                function getResultComment(s) {
+                    const c = t().comments;
+                    if (s >= 60) return c[60];
+                    if (s >= 50) return c[50];
+                    if (s >= 40) return c[40];
+                    if (s >= 30) return c[30];
+                    if (s >= 10) return c[10];
+                    return c[0];
+                }
+
+                function applyLanguage() {
+                    const dict = t();
+                    document.documentElement.lang = currentLang;
+                    document.title = dict.docTitle;
+                    if (langSelect) langSelect.value = currentLang;
+                    if (headerTitleEl) headerTitleEl.textContent = dict.headerTitle;
+                    if (headerSubtitleEl) headerSubtitleEl.textContent = dict.headerSubtitle;
+                    if (hudBestLabelEl) hudBestLabelEl.textContent = dict.hudBestLabel;
+                    if (bgmLabel) bgmLabel.textContent = audio.bgmEnabled ? dict.bgmOn : dict.bgmOff;
+                    if (sfxLabel) sfxLabel.textContent = audio.sfxEnabled ? dict.sfxOn : dict.sfxOff;
+                    if (startTitleEl) startTitleEl.textContent = dict.startTitle;
+                    if (startControlsEl) startControlsEl.textContent = dict.startControls;
+                    if (startBtn) startBtn.textContent = dict.startBtn;
+                    if (startBgmHintEl) startBgmHintEl.textContent = dict.startBgmHint;
+                    if (gameoverTitleEl) gameoverTitleEl.textContent = dict.gameoverTitle;
+                    if (labelScoreEl) labelScoreEl.textContent = dict.labelScore;
+                    if (labelBestEl) labelBestEl.textContent = dict.labelBest;
+                    if (labelReachedEl) labelReachedEl.textContent = dict.labelReached;
+                    if (newBestBadge) newBestBadge.textContent = dict.newBest;
+                    if (shareBtn && !shareResetTimer) shareBtn.textContent = dict.shareBtn;
+                    if (restartBtn) restartBtn.textContent = dict.restartBtn;
+                    if (footerGuideEl) footerGuideEl.innerHTML = dict.footerGuide;
+                    if (state === 'gameover' && resultCommentEl) {
+                        resultCommentEl.textContent = getResultComment(score);
+                    }
+                    updateLevelUI();
+                }
+
+                /**
+                 * ==========================================================
+                 * 4. 게임 물리 상수 & 120Hz 고정 타임스텝 누적기
+                 * ==========================================================
+                 */
                 const FIXED_DT = 1 / 120;
                 const MAX_FRAME_DT = 0.05;
                 let accumulator = 0;
@@ -539,60 +809,21 @@
                 let fpsFrames = 0;
                 let fpsTimer = 0;
 
-                const GRAVITY = 1280;
-                const JUMP_VEL = -385;
+                let viewW = 400;
+                let viewH = 540;
+                const GROUND_H = 70;
+                const GRAVITY = 1120;
+                const JUMP_VEL = -375;
                 const PIPE_WIDTH = 62;
 
                 const LEVEL_CONFIG = {
-                    1: {
-                        label: 'Lv.1 평온',
-                        className: 'bg-gradient-to-r from-emerald-400 to-teal-400 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center',
-                        speed: 168, gap: 152, interval: 1.70,
-                        moveChance: 0.0, moveAmp: 0, moveFreq: 0,
-                        sky: 'day', banner: ''
-                    },
-                    2: {
-                        label: 'Lv.2 무빙파이프',
-                        className: 'bg-gradient-to-r from-sky-400 to-blue-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center',
-                        speed: 186, gap: 146, interval: 1.56,
-                        moveChance: 0.55, moveAmp: 34, moveFreq: 1.9,
-                        sky: 'day', banner: 'Lv.2 무빙 파이프 등장!'
-                    },
-                    3: {
-                        label: 'Lv.3 먹구름',
-                        className: 'bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center',
-                        speed: 204, gap: 136, interval: 1.46,
-                        moveChance: 0.70, moveAmp: 42, moveFreq: 2.3,
-                        sky: 'day', banner: 'Lv.3 먹구름 방해물 등장!'
-                    },
-                    4: {
-                        label: 'Lv.4 빨간비행기',
-                        className: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center',
-                        speed: 222, gap: 132, interval: 1.38,
-                        moveChance: 0.85, moveAmp: 50, moveFreq: 2.7,
-                        sky: 'day', banner: 'Lv.4 빨간 종이비행기 & 고속!'
-                    },
-                    5: {
-                        label: 'Lv.5 노을·기류',
-                        className: 'bg-gradient-to-r from-orange-500 to-pink-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center',
-                        speed: 232, gap: 128, interval: 1.34,
-                        moveChance: 0.85, moveAmp: 52, moveFreq: 2.8,
-                        sky: 'sunset', banner: 'Lv.5 노을 하늘 & 상승·하강 기류!'
-                    },
-                    6: {
-                        label: 'Lv.6 지그재그',
-                        className: 'bg-gradient-to-r from-amber-500 to-cyan-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center',
-                        speed: 242, gap: 122, interval: 1.30,
-                        moveChance: 0.90, moveAmp: 56, moveFreq: 3.0,
-                        sky: 'sunset', banner: 'Lv.6 지그재그 종이비행기 등장!'
-                    },
-                    7: {
-                        label: 'Lv.7 밤하늘·달빛',
-                        className: 'bg-gradient-to-r from-indigo-700 to-slate-900 text-yellow-200 text-[10px] font-black px-2 py-0.5 rounded-full border border-yellow-200/70 shadow-sm text-center',
-                        speed: 252, gap: 120, interval: 1.26,
-                        moveChance: 0.92, moveAmp: 58, moveFreq: 3.1,
-                        sky: 'night', banner: 'Lv.7 밤하늘 & 달빛 시야 제한!'
-                    }
+                    1: { sky: 'day',    speed: 145, gap: 162, interval: 1.85, moveChance: 0.0,  moveAmp: 0,  moveFreq: 0,   className: 'bg-gradient-to-r from-emerald-400 to-teal-400 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    2: { sky: 'day',    speed: 168, gap: 158, interval: 1.72, moveChance: 0.65, moveAmp: 34, moveFreq: 2.0, className: 'bg-gradient-to-r from-violet-500 to-purple-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    3: { sky: 'day',    speed: 188, gap: 146, interval: 1.62, moveChance: 0.72, moveAmp: 38, moveFreq: 2.2, className: 'bg-gradient-to-r from-sky-500 to-slate-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    4: { sky: 'day',    speed: 212, gap: 142, interval: 1.50, moveChance: 0.85, moveAmp: 46, moveFreq: 2.6, className: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    5: { sky: 'sunset', speed: 222, gap: 138, interval: 1.44, moveChance: 0.88, moveAmp: 48, moveFreq: 2.7, className: 'bg-gradient-to-r from-orange-400 to-pink-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    6: { sky: 'sunset', speed: 235, gap: 130, interval: 1.38, moveChance: 0.92, moveAmp: 52, moveFreq: 2.9, className: 'bg-gradient-to-r from-amber-500 to-cyan-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    7: { sky: 'night',  speed: 245, gap: 128, interval: 1.35, moveChance: 0.95, moveAmp: 54, moveFreq: 3.1, className: 'bg-gradient-to-r from-indigo-700 to-slate-900 text-yellow-200 text-[10px] font-black px-2 py-0.5 rounded-full border border-yellow-200/70 shadow-sm text-center' }
                 };
 
                 function getLevelFromScore(s) {
@@ -689,7 +920,7 @@
 
                 /**
                  * ==========================================================
-                 * 4. localStorage 최고 기록 & 클립보드 공유
+                 * 5. localStorage 최고 기록 & 클립보드 공유
                  * ==========================================================
                  */
                 function getBestScore() {
@@ -709,12 +940,7 @@
 
                 async function copyShareResult() {
                     const gameUrl = window.location.href;
-                    const text = [
-                        `🐱 하늘을 나는 고양이 (Flappy Cat) 기록`,
-                        `점수: ${score}점 · 도달 레벨: Lv.${currentLevel} (최고: ${bestScore}점)`,
-                        `무빙 파이프, 기류, 지그재그 비행기, 밤하늘 달빛 시야에 도전해 보세요!`,
-                        `👉 ${gameUrl}`
-                    ].join('\n');
+                    const text = t().shareText(score, currentLevel, bestScore, gameUrl);
 
                     let copied = false;
                     try {
@@ -742,15 +968,16 @@
                     }
 
                     if (shareResetTimer) clearTimeout(shareResetTimer);
-                    shareBtn.textContent = '✅ 복사 완료!';
+                    shareBtn.textContent = t().shareCopied;
                     shareResetTimer = setTimeout(() => {
-                        shareBtn.textContent = '📋 내 점수 & 링크 복사하기';
+                        shareResetTimer = null;
+                        shareBtn.textContent = t().shareBtn;
                     }, 2200);
                 }
 
                 /**
                  * ==========================================================
-                 * 5. 배경 그라데이션 캐싱 및 DPR 최대 2.5 리사이즈
+                 * 6. 배경 그라데이션 캐싱 및 DPR 최대 2.5 리사이즈
                  * ==========================================================
                  */
                 function rebuildStaticCaches() {
@@ -807,13 +1034,14 @@
 
                 /**
                  * ==========================================================
-                 * 6. UI 갱신 (레벨 배지, 기류 배지, 레벨 업 배너)
+                 * 7. UI 갱신 (레벨 배지, 기류 배지, 레벨 업 배너)
                  * ==========================================================
                  */
                 function updateLevelUI() {
                     const cfg = LEVEL_CONFIG[currentLevel];
+                    const lvDict = t().levels[currentLevel];
                     if (hudLevelEl && cfg) {
-                        hudLevelEl.textContent = cfg.label;
+                        hudLevelEl.textContent = lvDict ? lvDict.label : `Lv.${currentLevel}`;
                         hudLevelEl.className = cfg.className;
                     }
                     updateWindBadge();
@@ -827,10 +1055,10 @@
                     }
                     hudWindBadgeEl.classList.remove('hidden');
                     if (currentWindDir < 0) {
-                        hudWindBadgeEl.textContent = '↑ 상승 기류';
+                        hudWindBadgeEl.textContent = t().windUp;
                         hudWindBadgeEl.className = 'mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border border-white shadow-sm backdrop-blur-sm bg-amber-300/90 text-amber-950';
                     } else {
-                        hudWindBadgeEl.textContent = '↓ 하강 기류';
+                        hudWindBadgeEl.textContent = t().windDown;
                         hudWindBadgeEl.className = 'mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border border-white shadow-sm backdrop-blur-sm bg-sky-300/90 text-sky-950';
                     }
                 }
@@ -849,7 +1077,7 @@
 
                 /**
                  * ==========================================================
-                 * 7. 장애물 스폰 함수
+                 * 8. 장애물 스폰 함수
                  * ==========================================================
                  */
                 function spawnPipe() {
@@ -920,7 +1148,7 @@
 
                 /**
                  * ==========================================================
-                 * 8. 게임 액션 (점프, 게임 오버, 리셋)
+                 * 9. 게임 액션 (점프, 게임 오버, 리셋)
                  * ==========================================================
                  */
                 function flap() {
@@ -966,23 +1194,18 @@
 
                     if (score >= 60) {
                         resultEmojiEl.textContent = '🌙';
-                        resultCommentEl.textContent = 'Lv.7 달빛 밤하늘의 신화예요!';
                     } else if (score >= 50) {
                         resultEmojiEl.textContent = '👑';
-                        resultCommentEl.textContent = '지그재그 비행기까지 정복!';
                     } else if (score >= 40) {
                         resultEmojiEl.textContent = '🌅';
-                        resultCommentEl.textContent = '노을 기류를 가르는 명냥이!';
                     } else if (score >= 30) {
                         resultEmojiEl.textContent = '😻';
-                        resultCommentEl.textContent = '대단해요! 빨간 비행기 돌파!';
                     } else if (score >= 10) {
                         resultEmojiEl.textContent = '😺';
-                        resultCommentEl.textContent = '무빙 파이프 돌파! 멋져요!';
                     } else {
                         resultEmojiEl.textContent = '😿';
-                        resultCommentEl.textContent = '야옹~ 다시 한번 날아볼까요?';
                     }
+                    resultCommentEl.textContent = getResultComment(score);
 
                     gameoverModal.classList.remove('hidden');
                 }
@@ -1023,7 +1246,7 @@
 
                 /**
                  * ==========================================================
-                 * 9. 120Hz 고정 물리 업데이트 (FIXED_DT = 1/120s)
+                 * 10. 120Hz 고정 물리 업데이트 (FIXED_DT = 1/120s)
                  * ==========================================================
                  */
                 function fixedUpdate(dt) {
@@ -1177,7 +1400,7 @@
                                     }
                                     updateLevelUI();
                                     audio.playLevelUp();
-                                    showLevelBanner(LEVEL_CONFIG[currentLevel].banner);
+                                    showLevelBanner(t().levels[currentLevel].banner);
                                 }
                             }
 
@@ -1238,7 +1461,7 @@
 
                 /**
                  * ==========================================================
-                 * 10. 보간(alpha) 기반 고화질 렌더링
+                 * 11. 보간(alpha) 기반 고화질 렌더링
                  * ==========================================================
                  */
                 const lerp = (a, b, t) => a + (b - a) * t;
@@ -1700,7 +1923,7 @@
 
                 /**
                  * ==========================================================
-                 * 11. 메인 루프 (120Hz 누적기 + 선형 보간 + FPS 배지)
+                 * 12. 메인 루프 (120Hz 누적기 + 선형 보간 + FPS 배지)
                  * ==========================================================
                  */
                 function loop(timestamp) {
@@ -1741,7 +1964,7 @@
 
                 /**
                  * ==========================================================
-                 * 12. 이벤트 리스너 등록 및 시작
+                 * 13. 이벤트 리스너 등록 및 시작
                  * ==========================================================
                  */
                 window.addEventListener('resize', resizeCanvas);
@@ -1750,6 +1973,13 @@
                     e.preventDefault();
                     flap();
                 });
+
+                if (startBtn) {
+                    startBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        flap();
+                    });
+                }
 
                 document.addEventListener('keydown', (e) => {
                     if (e.code === 'Space' || e.code === 'ArrowUp') {
@@ -1766,7 +1996,7 @@
                     e.stopPropagation();
                     const isOn = audio.toggleBgm();
                     bgmIcon.textContent = isOn ? '🎵' : '🔇';
-                    bgmLabel.textContent = isOn ? 'BGM ON' : 'BGM OFF';
+                    bgmLabel.textContent = isOn ? t().bgmOn : t().bgmOff;
                     bgmBtn.classList.toggle('bg-white/25', isOn);
                     bgmBtn.classList.toggle('bg-slate-900/30', !isOn);
                 });
@@ -1775,10 +2005,24 @@
                     e.stopPropagation();
                     const isOn = audio.toggleSfx();
                     sfxIcon.textContent = isOn ? '🔊' : '🔇';
-                    sfxLabel.textContent = isOn ? 'SFX ON' : 'SFX OFF';
+                    sfxLabel.textContent = isOn ? t().sfxOn : t().sfxOff;
                     sfxBtn.classList.toggle('bg-white/25', isOn);
                     sfxBtn.classList.toggle('bg-slate-900/30', !isOn);
                 });
+
+                if (langSelect) {
+                    langSelect.addEventListener('change', (e) => {
+                        e.stopPropagation();
+                        const nextLang = e.target.value;
+                        if (I18N[nextLang]) {
+                            currentLang = nextLang;
+                            try {
+                                localStorage.setItem('flappy_cat_lang', currentLang);
+                            } catch (err) {}
+                            applyLanguage();
+                        }
+                    });
+                }
 
                 shareBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -1792,7 +2036,7 @@
                 });
 
                 hudBestEl.textContent = String(bestScore);
-                updateLevelUI();
+                applyLanguage();
                 initAmbient();
                 resizeCanvas();
                 requestAnimationFrame(loop);
