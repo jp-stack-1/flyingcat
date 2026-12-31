@@ -10,13 +10,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Noto Sans KR', sans-serif;
+            font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
             touch-action: manipulation;
             user-select: none;
             -webkit-user-select: none;
         }
         .font-cute {
-            font-family: 'Jua', 'Noto Sans KR', sans-serif;
+            font-family: 'Jua', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
         }
         .game-btn {
             transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.2s ease;
@@ -70,23 +70,23 @@
             <div class="flex items-center gap-2 min-w-0">
                 <span class="text-2xl drop-shadow-sm shrink-0" aria-hidden="true">🐱</span>
                 <div class="min-w-0">
-                    <h1 id="header-title" class="font-cute text-lg sm:text-xl leading-none tracking-wide drop-shadow-sm truncate">Sky nyan</h1>
-                    <p id="header-subtitle" class="text-[10px] text-white/90 font-bold mt-0.5 truncate">하늘을 나는 고양이</p>
+                    <h1 id="header-title" class="font-cute text-xl sm:text-2xl leading-none tracking-wide drop-shadow-sm truncate">Sky nyan</h1>
+                    <p id="header-subtitle" class="text-[11px] sm:text-xs text-white/90 font-bold mt-0.5 truncate">하늘을 나는 고양이</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
-                <select id="langSelect" aria-label="Language" class="bg-white/25 hover:bg-white/35 text-white text-[11px] font-black px-2 py-1.5 rounded-xl border border-white/40 shadow-sm outline-none cursor-pointer">
+                <select id="langSelect" aria-label="Language" class="bg-white/25 hover:bg-white/35 text-white text-xs font-black px-2 py-1.5 rounded-xl border border-white/40 shadow-sm outline-none cursor-pointer">
                     <option value="ko" class="text-slate-800">한국어</option>
                     <option value="en" class="text-slate-800">English</option>
                     <option value="ja" class="text-slate-800">日本語</option>
                     <option value="zh" class="text-slate-800">中文</option>
                 </select>
-                <button id="bgm-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 border border-white/40 shadow-sm" title="BGM">
+                <button id="bgm-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 border border-white/40 shadow-sm" title="BGM">
                     <span id="bgm-icon">🎵</span>
                     <span id="bgm-label" class="hidden sm:inline">BGM ON</span>
                 </button>
-                <button id="sfx-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 border border-white/40 shadow-sm" title="SFX">
+                <button id="sfx-btn" type="button" class="game-btn bg-white/25 hover:bg-white/35 backdrop-blur-sm px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 border border-white/40 shadow-sm" title="SFX">
                     <span id="sfx-icon">🔊</span>
                     <span id="sfx-label" class="hidden sm:inline">SFX ON</span>
                 </button>
@@ -101,37 +101,37 @@
             <div class="absolute top-3 left-0 right-0 px-3 flex items-start justify-between pointer-events-none z-10">
                 <div class="flex flex-col gap-1">
                     <div class="bg-white/85 backdrop-blur-sm px-2.5 py-1 rounded-2xl border-2 border-white shadow-sm">
-                        <div id="hud-best-label" class="text-[9px] font-black text-rose-500 leading-none">BEST</div>
-                        <div id="hud-best" class="font-cute text-lg text-slate-800 leading-tight">0</div>
+                        <div id="hud-best-label" class="text-[10px] font-black text-rose-500 leading-none">BEST</div>
+                        <div id="hud-best" class="font-cute text-xl text-slate-800 leading-tight">0</div>
                     </div>
-                    <div id="hud-level" class="bg-gradient-to-r from-emerald-400 to-teal-400 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center">
+                    <div id="hud-level" class="bg-gradient-to-r from-emerald-400 to-teal-400 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full border border-white shadow-sm text-center">
                         Lv.1 평온
                     </div>
-                    <div id="hud-churu" class="bg-white/85 backdrop-blur-sm px-2 py-0.5 rounded-full border border-white shadow-sm text-[10px] font-black text-rose-500 flex items-center gap-1">
+                    <div id="hud-churu" class="bg-white/85 backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white shadow-sm text-[11px] font-black text-rose-500 flex items-center gap-1">
                         <span>🐟</span>
                         <span id="hud-churu-text">0/3</span>
                     </div>
                 </div>
 
                 <div class="flex flex-col items-center">
-                    <div id="hud-score" class="font-cute text-5xl text-white drop-shadow-[0_3px_0_rgba(148,163,184,0.85)]" style="-webkit-text-stroke: 2px #f472b6;">
+                    <div id="hud-score" class="font-cute text-5xl sm:text-6xl text-white drop-shadow-[0_3px_0_rgba(148,163,184,0.85)]" style="-webkit-text-stroke: 2px #f472b6;">
                         0
                     </div>
-                    <div id="hud-wind-badge" class="hidden mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border border-white shadow-sm backdrop-blur-sm">
+                    <div id="hud-wind-badge" class="hidden mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border border-white shadow-sm backdrop-blur-sm">
                         ↑ 상승 기류
                     </div>
-                    <div id="hud-fever-badge" class="hidden mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border border-white shadow-sm bg-gradient-to-r from-amber-300 via-yellow-300 to-pink-300 text-amber-950 animate-pulse">
+                    <div id="hud-fever-badge" class="hidden mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border border-white shadow-sm bg-gradient-to-r from-amber-300 via-yellow-300 to-pink-300 text-amber-950 animate-pulse">
                         ✨ FEVER 4.0s
                     </div>
-                    <div id="hud-party-badge" class="hidden mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border border-white shadow-sm bg-gradient-to-r from-pink-400 via-fuchsia-400 to-amber-300 text-white animate-bounce">
+                    <div id="hud-party-badge" class="hidden mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border border-white shadow-sm bg-gradient-to-r from-pink-400 via-fuchsia-400 to-amber-300 text-white animate-bounce">
                         🎉 PARTY 5.5s
                     </div>
-                    <div id="hud-size-badge" class="hidden mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border border-white shadow-sm backdrop-blur-sm">
+                    <div id="hud-size-badge" class="hidden mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border border-white shadow-sm backdrop-blur-sm">
                         🧪 MINI 10.0s
                     </div>
                 </div>
 
-                <div id="hud-fps" class="bg-slate-900/40 backdrop-blur-sm text-white/95 text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/25 tabular-nums tracking-tight">
+                <div id="hud-fps" class="bg-slate-900/40 backdrop-blur-sm text-white/95 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-white/25 tabular-nums tracking-tight">
                     -- FPS
                 </div>
             </div>
@@ -140,59 +140,58 @@
             <div id="banner-layer" class="absolute top-[24%] left-0 right-0 pointer-events-none z-20"></div>
 
             <!-- Start Screen Overlay (2-Line Title + Skin Selector) -->
-            <div id="start-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-5 z-20 pointer-events-none">
-                <div class="bg-white/90 backdrop-blur-md rounded-3xl px-5 py-4 w-full max-w-[300px] border-4 border-white shadow-2xl text-center float-slow mt-20 pointer-events-auto">
-                    <div id="start-title" class="flex flex-col items-center justify-center gap-0.5 mb-1.5">
-                        <span class="font-cute text-2xl sm:text-3xl text-rose-500 leading-tight tracking-wide">Sky nyan</span>
-                        <span id="start-title-sub" class="font-cute text-sm sm:text-base text-slate-600 leading-tight">터치해서 날아보세요!</span>
+            <div id="start-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-4 z-20 pointer-events-none">
+                <div class="bg-white/92 backdrop-blur-md rounded-3xl px-5 py-5 w-[320px] sm:w-[340px] max-w-[92%] max-h-[85%] overflow-y-auto border-4 border-white shadow-2xl text-center float-slow pointer-events-auto">
+                    <div id="start-title" class="flex flex-col items-center justify-center gap-1 mb-2.5">
+                        <span class="font-cute text-3xl sm:text-[34px] text-rose-500 leading-tight tracking-wide break-keep">Sky nyan</span>
+                        <span id="start-title-sub" class="font-cute text-sm sm:text-base text-slate-600 leading-snug break-keep">터치해서 날아보세요!</span>
                     </div>
-                    <p id="start-controls" class="text-[11px] font-bold text-slate-500 mb-3">
+                    <p id="start-controls" class="text-xs sm:text-[13px] font-bold text-slate-500 leading-snug break-keep mb-3">
                         점프: 터치 / Space · 웅크리기: ↓ / S
                     </p>
 
-                    <div class="mb-3 bg-pink-50/80 rounded-2xl p-2 border border-pink-100">
-                        <div id="skin-label" class="text-[10px] font-black text-rose-500 mb-1.5">고양이 스킨 선택</div>
+                    <div class="mb-4 bg-pink-50/85 rounded-2xl p-2.5 border border-pink-100">
+                        <div id="skin-label" class="text-xs font-black text-rose-500 leading-snug break-keep mb-2">고양이 스킨 선택</div>
                         <div id="skin-selector" class="grid grid-cols-4 gap-1.5"></div>
                     </div>
 
-                    <button id="start-btn" type="button" class="game-btn w-full py-2.5 bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-cute text-xl rounded-2xl shadow-lg shadow-pink-400/30">
+                    <button id="start-btn" type="button" class="game-btn w-full py-2.5 px-3 bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-cute text-xl leading-snug break-keep rounded-2xl shadow-lg shadow-pink-400/30">
                         시작하기 🐾
                     </button>
-                    <p id="start-bgm-hint" class="text-[10px] font-bold text-amber-500 mt-2">🎵 첫 터치 시 동요 BGM이 시작돼요</p>
                 </div>
             </div>
 
             <!-- Mobile Touch Controls (Shown during gameplay) -->
             <div id="touch-controls" class="hidden absolute bottom-3 left-3 right-3 flex items-end justify-between pointer-events-none z-20">
-                <button id="crouch-btn" type="button" class="game-btn pointer-events-auto bg-white/75 active:bg-sky-200/90 backdrop-blur-sm border-2 border-white shadow-lg rounded-2xl px-4 py-3 flex flex-col items-center justify-center min-w-[82px]">
+                <button id="crouch-btn" type="button" class="game-btn pointer-events-auto bg-white/75 active:bg-sky-200/90 backdrop-blur-sm border-2 border-white shadow-lg rounded-2xl px-4 py-3 flex flex-col items-center justify-center min-w-[86px]">
                     <span class="text-xl leading-none">⬇️</span>
-                    <span id="crouch-btn-label" class="text-[11px] font-black text-slate-700 mt-0.5">웅크리기</span>
+                    <span id="crouch-btn-label" class="text-xs sm:text-sm font-black text-slate-700 mt-0.5">웅크리기</span>
                 </button>
-                <button id="jump-btn" type="button" class="game-btn pointer-events-auto bg-white/75 active:bg-pink-200/90 backdrop-blur-sm border-2 border-white shadow-lg rounded-2xl px-4 py-3 flex flex-col items-center justify-center min-w-[82px]">
+                <button id="jump-btn" type="button" class="game-btn pointer-events-auto bg-white/75 active:bg-pink-200/90 backdrop-blur-sm border-2 border-white shadow-lg rounded-2xl px-4 py-3 flex flex-col items-center justify-center min-w-[86px]">
                     <span class="text-xl leading-none">⬆️</span>
-                    <span id="jump-btn-label" class="text-[11px] font-black text-rose-600 mt-0.5">점프</span>
+                    <span id="jump-btn-label" class="text-xs sm:text-sm font-black text-rose-600 mt-0.5">점프</span>
                 </button>
             </div>
 
             <!-- Game Over Modal -->
             <div id="gameover-modal" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 z-30">
-                <div class="pop-in bg-white rounded-3xl p-5 w-full max-w-[300px] text-center shadow-2xl border-4 border-pink-300">
+                <div class="pop-in bg-white rounded-3xl p-5 w-full max-w-[310px] text-center shadow-2xl border-4 border-pink-300">
                     <div id="result-emoji" class="text-5xl mb-1">😿</div>
                     <h2 id="gameover-title" class="font-cute text-2xl text-slate-800">앗! 콩 부딪혔어요</h2>
-                    <p id="result-comment" class="text-xs font-bold text-rose-500 mb-3">조금만 더 힘내볼까요?</p>
+                    <p id="result-comment" class="text-sm font-bold text-rose-500 mb-3">조금만 더 힘내볼까요?</p>
 
                     <div class="bg-pink-50 rounded-2xl p-3 mb-3 border-2 border-pink-100 grid grid-cols-3 gap-1 items-center">
                         <div>
-                            <div id="label-score" class="text-[10px] font-bold text-slate-500">점수</div>
-                            <div id="final-score" class="font-cute text-2xl text-rose-500">0</div>
+                            <div id="label-score" class="text-xs font-bold text-slate-500">점수</div>
+                            <div id="final-score" class="font-cute text-2xl sm:text-3xl text-rose-500">0</div>
                         </div>
                         <div class="border-x border-pink-200 px-1">
-                            <div id="label-best" class="text-[10px] font-bold text-slate-500">최고</div>
-                            <div id="final-best" class="font-cute text-2xl text-amber-500">0</div>
+                            <div id="label-best" class="text-xs font-bold text-slate-500">최고</div>
+                            <div id="final-best" class="font-cute text-2xl sm:text-3xl text-amber-500">0</div>
                         </div>
                         <div>
-                            <div id="label-reached" class="text-[10px] font-bold text-slate-500">도달</div>
-                            <div id="final-level" class="font-cute text-xl text-emerald-600">Lv.1</div>
+                            <div id="label-reached" class="text-xs font-bold text-slate-500">도달</div>
+                            <div id="final-level" class="font-cute text-2xl text-emerald-600">Lv.1</div>
                         </div>
                     </div>
 
@@ -617,7 +616,6 @@
                 const skinLabelEl = byId('skin-label');
                 const skinSelectorEl = byId('skin-selector');
                 const startBtn = byId('start-btn');
-                const startBgmHintEl = byId('start-bgm-hint');
 
                 const touchControlsEl = byId('touch-controls');
                 const crouchBtn = byId('crouch-btn');
@@ -663,7 +661,6 @@
                         startControls: '점프: 터치 / Space · 웅크리기: ↓ / S',
                         skinLabel: '고양이 스킨 선택',
                         startBtn: '시작하기 🐾',
-                        startBgmHint: '🎵 첫 터치 시 동요 BGM이 시작돼요',
                         crouch: '웅크리기', jump: '점프',
                         gameoverTitle: '앗! 콩 부딪혔어요',
                         labelScore: '점수', labelBest: '최고', labelReached: '도달',
@@ -706,7 +703,6 @@
                         startControls: 'Jump: Tap / Space · Squish: ↓ / S',
                         skinLabel: 'Select Cat Skin',
                         startBtn: 'Start Flying 🐾',
-                        startBgmHint: '🎵 Music starts on first tap',
                         crouch: 'Squish', jump: 'Jump',
                         gameoverTitle: 'Oops! Bonked!',
                         labelScore: 'Score', labelBest: 'Best', labelReached: 'Level',
@@ -749,7 +745,6 @@
                         startControls: 'ジャンプ: タップ / Space · しゃがむ: ↓ / S',
                         skinLabel: 'ねこスキン選択',
                         startBtn: 'スタート 🐾',
-                        startBgmHint: '🎵 最初のタップでBGMが流れます',
                         crouch: 'しゃがむ', jump: 'ジャンプ',
                         gameoverTitle: 'ぶつかっちゃった',
                         labelScore: 'スコア', labelBest: 'ベスト', labelReached: '到達',
@@ -792,7 +787,6 @@
                         startControls: '跳跃: 点击 / Space · 蹲下: ↓ / S',
                         skinLabel: '选择猫咪皮肤',
                         startBtn: '开始飞翔 🐾',
-                        startBgmHint: '🎵 首次点击将播放背景音乐',
                         crouch: '蹲下', jump: '跳跃',
                         gameoverTitle: '哎呀！撞到啦',
                         labelScore: '得分', labelBest: '最高', labelReached: '等级',
@@ -866,13 +860,13 @@
                         const active = selectedSkinId === skin.id;
                         const btn = document.createElement('button');
                         btn.type = 'button';
-                        btn.className = `rounded-xl p-1.5 border-2 text-center transition ${
+                        btn.className = `rounded-xl px-1 py-2 border-2 text-center transition min-w-0 overflow-hidden flex flex-col items-center justify-center gap-0.5 ${
                             active
-                                ? 'border-rose-400 bg-pink-50 shadow-sm scale-105'
+                                ? 'border-rose-400 bg-pink-50 shadow-sm scale-[1.03]'
                                 : (unlocked ? 'border-slate-200 bg-white hover:border-pink-200' : 'border-slate-100 bg-slate-100 opacity-60 cursor-not-allowed')
                         }`;
                         const name = skin.name[currentLang] || skin.name.ko;
-                        btn.innerHTML = `<div class="text-lg leading-none">${unlocked ? skin.emoji : '🔒'}</div><div class="text-[9px] font-black mt-0.5 truncate">${unlocked ? name : `${skin.unlock}pt`}</div>`;
+                        btn.innerHTML = `<div class="text-xl leading-none">${unlocked ? skin.emoji : '🔒'}</div><div class="w-full text-[10px] sm:text-[11px] font-black leading-tight truncate px-0.5">${unlocked ? name : `${skin.unlock}pt`}</div>`;
                         if (unlocked) {
                             btn.addEventListener('click', (e) => {
                                 e.stopPropagation();
@@ -897,7 +891,6 @@
                     if (startControlsEl) startControlsEl.textContent = dict.startControls;
                     if (skinLabelEl) skinLabelEl.textContent = dict.skinLabel;
                     if (startBtn) startBtn.textContent = dict.startBtn;
-                    if (startBgmHintEl) startBgmHintEl.textContent = dict.startBgmHint;
                     if (crouchBtnLabel) crouchBtnLabel.textContent = dict.crouch;
                     if (jumpBtnLabel) jumpBtnLabel.textContent = dict.jump;
                     if (gameoverTitleEl) gameoverTitleEl.textContent = dict.gameoverTitle;
@@ -930,14 +923,14 @@
                 const PIPE_WIDTH = 60;
 
                 const LEVEL_CONFIG = {
-                    1: { sky: 'day',    speed: 142, gap: 192, interval: 1.90, moveChance: 0.00, moveAmp: 0,  moveFreq: 0,   cls: 'bg-gradient-to-r from-emerald-400 to-teal-400 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
-                    2: { sky: 'day',    speed: 164, gap: 186, interval: 1.78, moveChance: 0.62, moveAmp: 32, moveFreq: 2.0, cls: 'bg-gradient-to-r from-violet-500 to-purple-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
-                    3: { sky: 'day',    speed: 182, gap: 174, interval: 1.68, moveChance: 0.72, moveAmp: 36, moveFreq: 2.2, cls: 'bg-gradient-to-r from-sky-500 to-slate-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
-                    4: { sky: 'day',    speed: 204, gap: 168, interval: 1.56, moveChance: 0.82, moveAmp: 42, moveFreq: 2.5, cls: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
-                    5: { sky: 'sunset', speed: 214, gap: 162, interval: 1.50, moveChance: 0.86, moveAmp: 46, moveFreq: 2.6, cls: 'bg-gradient-to-r from-orange-400 to-pink-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
-                    6: { sky: 'sunset', speed: 226, gap: 154, interval: 1.44, moveChance: 0.90, moveAmp: 48, moveFreq: 2.8, cls: 'bg-gradient-to-r from-amber-500 to-cyan-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm text-center' },
-                    7: { sky: 'night',  speed: 236, gap: 150, interval: 1.40, moveChance: 0.94, moveAmp: 52, moveFreq: 3.0, cls: 'bg-gradient-to-r from-indigo-700 to-slate-900 text-yellow-200 text-[10px] font-black px-2 py-0.5 rounded-full border border-yellow-200/70 shadow-sm text-center' },
-                    8: { sky: 'space',  speed: 255, gap: 152, interval: 1.32, moveChance: 0.95, moveAmp: 54, moveFreq: 3.1, cls: 'bg-gradient-to-r from-fuchsia-600 via-indigo-600 to-cyan-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border border-cyan-200/80 shadow-sm text-center' }
+                    1: { sky: 'day',    speed: 142, gap: 192, interval: 1.90, moveChance: 0.00, moveAmp: 0,  moveFreq: 0,   cls: 'bg-gradient-to-r from-emerald-400 to-teal-400 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    2: { sky: 'day',    speed: 164, gap: 186, interval: 1.78, moveChance: 0.62, moveAmp: 32, moveFreq: 2.0, cls: 'bg-gradient-to-r from-violet-500 to-purple-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    3: { sky: 'day',    speed: 182, gap: 174, interval: 1.68, moveChance: 0.72, moveAmp: 36, moveFreq: 2.2, cls: 'bg-gradient-to-r from-sky-500 to-slate-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    4: { sky: 'day',    speed: 204, gap: 168, interval: 1.56, moveChance: 0.82, moveAmp: 42, moveFreq: 2.5, cls: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    5: { sky: 'sunset', speed: 214, gap: 162, interval: 1.50, moveChance: 0.86, moveAmp: 46, moveFreq: 2.6, cls: 'bg-gradient-to-r from-orange-400 to-pink-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    6: { sky: 'sunset', speed: 226, gap: 154, interval: 1.44, moveChance: 0.90, moveAmp: 48, moveFreq: 2.8, cls: 'bg-gradient-to-r from-amber-500 to-cyan-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full border border-white shadow-sm text-center' },
+                    7: { sky: 'night',  speed: 236, gap: 150, interval: 1.40, moveChance: 0.94, moveAmp: 52, moveFreq: 3.0, cls: 'bg-gradient-to-r from-indigo-700 to-slate-900 text-yellow-200 text-[11px] font-black px-2.5 py-0.5 rounded-full border border-yellow-200/70 shadow-sm text-center' },
+                    8: { sky: 'space',  speed: 255, gap: 152, interval: 1.32, moveChance: 0.95, moveAmp: 54, moveFreq: 3.1, cls: 'bg-gradient-to-r from-fuchsia-600 via-indigo-600 to-cyan-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full border border-cyan-200/80 shadow-sm text-center' }
                 };
 
                 function getLevelFromScore(s) {
@@ -972,6 +965,7 @@
                 let partyWaveIndex = 0;
                 let partyWarned = false;
                 let partyCombo = 0;
+                let partyChuruCount = 0;
                 let pipesPassedSinceParty = 0;
                 let nextPartyThreshold = 10 + Math.floor(Math.random() * 7);
 
@@ -1097,10 +1091,10 @@
                     hudWindBadgeEl.classList.remove('hidden');
                     if (currentWindDir < 0) {
                         hudWindBadgeEl.textContent = t().windUp;
-                        hudWindBadgeEl.className = 'mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border border-white shadow-sm backdrop-blur-sm bg-amber-300/90 text-amber-950';
+                        hudWindBadgeEl.className = 'mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border border-white shadow-sm backdrop-blur-sm bg-amber-300/90 text-amber-950';
                     } else {
                         hudWindBadgeEl.textContent = t().windDown;
-                        hudWindBadgeEl.className = 'mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border border-white shadow-sm backdrop-blur-sm bg-sky-300/90 text-sky-950';
+                        hudWindBadgeEl.className = 'mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border border-white shadow-sm backdrop-blur-sm bg-sky-300/90 text-sky-950';
                     }
                 }
 
@@ -1119,7 +1113,7 @@
                         normal:   'bg-white/92 text-slate-700 border-pink-200'
                     };
                     const el = document.createElement('div');
-                    el.className = `event-banner-anim absolute left-1/2 top-0 whitespace-nowrap font-cute text-sm sm:text-base px-4 py-1.5 rounded-full border-2 shadow-lg backdrop-blur-md ${toneMap[tone] || toneMap.level}`;
+                    el.className = `event-banner-anim absolute left-1/2 top-0 whitespace-nowrap font-cute text-base sm:text-lg px-4 py-1.5 rounded-full border-2 shadow-lg backdrop-blur-md ${toneMap[tone] || toneMap.level}`;
                     el.textContent = text;
                     bannerLayer.innerHTML = '';
                     bannerLayer.appendChild(el);
@@ -1288,9 +1282,9 @@
                             }
                         }
                         items.push({
-                            type: 'churu', fromParty: true,
+                            type: 'partyChuru', fromParty: true,
                             x, prevX: x,
-                            y, prevY: y, baseY: y, r: 16,
+                            y, prevY: y, baseY: y, r: 14,
                             speed: LEVEL_CONFIG[currentLevel].speed * 1.12,
                             phase: partyWaveIndex * 0.6 + idx * 0.5
                         });
@@ -1428,6 +1422,7 @@
                     partyWaveIndex = 0;
                     partyWarned = false;
                     partyCombo = 0;
+                    partyChuruCount = 0;
                     pipesPassedSinceParty = 0;
                     nextPartyThreshold = 10 + Math.floor(Math.random() * 7);
                     setCrouch(false);
@@ -1572,10 +1567,10 @@
                             hudSizeBadgeEl.classList.remove('hidden');
                             if (sizeMode === 'mini') {
                                 hudSizeBadgeEl.textContent = `🧪 MINI ${sizeTimer.toFixed(1)}s`;
-                                hudSizeBadgeEl.className = 'mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border border-white shadow-sm bg-gradient-to-r from-sky-400 to-cyan-400 text-white';
+                                hudSizeBadgeEl.className = 'mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border border-white shadow-sm bg-gradient-to-r from-sky-400 to-cyan-400 text-white';
                             } else {
                                 hudSizeBadgeEl.textContent = `🍪 GIANT ${sizeTimer.toFixed(1)}s`;
-                                hudSizeBadgeEl.className = 'mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border border-white shadow-sm bg-gradient-to-r from-amber-400 to-orange-400 text-amber-950';
+                                hudSizeBadgeEl.className = 'mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border border-white shadow-sm bg-gradient-to-r from-amber-400 to-orange-400 text-amber-950';
                             }
                         }
                         if (sizeTimer === 0) {
@@ -1685,15 +1680,28 @@
                             }
                         }
                         if (Math.hypot(cat.x - it.x, cat.y - it.y) < hitRx + it.r + 4) {
-                            if (it.type === 'churu') {
-                                if (it.fromParty || partyTimer > 0) {
-                                    partyCombo++;
-                                    audio.playPartyChuru(partyCombo);
+                            if (it.type === 'partyChuru') {
+                                partyChuruCount++;
+                                audio.playPartyChuru(partyChuruCount);
+                                if (partyChuruCount % 2 === 0) {
                                     addScore(1);
-                                    addFloatText(it.x, it.y - 16, '+1', '#f472b6');
+                                    addFloatText(it.x, it.y - 16, '+1', '#10b981');
                                 } else {
-                                    audio.playItem();
+                                    addFloatText(it.x, it.y - 16, '½', '#f472b6');
                                 }
+                                spawnSparkles(it.x, it.y, 7, ['#6ee7b7', '#f9a8d4', '#fde047']);
+                                if (shieldCharges <= 0) {
+                                    churuCount++;
+                                    if (churuCount >= 3) {
+                                        churuCount = 0;
+                                        shieldCharges = 1;
+                                        addFloatText(cat.x + 6, cat.y - 24, t().popShieldOn, '#ec4899');
+                                        if (partyTimer <= 0) showEventBanner(t().bannerShieldOn, 'shield');
+                                    }
+                                    updateChuruUI();
+                                }
+                            } else if (it.type === 'churu') {
+                                audio.playItem();
                                 spawnSparkles(it.x, it.y, 7, ['#f472b6', '#fbcfe8', '#fde047']);
                                 if (shieldCharges <= 0) {
                                     churuCount++;
@@ -2043,6 +2051,23 @@
                             ctx.beginPath(); ctx.roundRect(-14, -7, 28, 14, 6); ctx.fill(); ctx.stroke();
                             ctx.fillStyle = '#fbcfe8';
                             ctx.fillRect(-8, -3, 16, 4);
+                        } else if (it.type === 'partyChuru') {
+                            ctx.scale(0.78, 0.78);
+                            // Pastel mint-and-pink striped mini Churu wrapper
+                            ctx.fillStyle = '#a7f3d0';
+                            ctx.strokeStyle = '#0f766e';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath(); ctx.roundRect(-14, -7, 28, 14, 6); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#f9a8d4';
+                            ctx.fillRect(-8, -6, 6, 12);
+                            ctx.fillRect(3, -6, 6, 12);
+                            ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+                            ctx.fillRect(-10, -4, 20, 3);
+                            // Tiny golden sparkle star beside it
+                            ctx.fillStyle = '#fde047';
+                            ctx.font = 'bold 11px sans-serif';
+                            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                            ctx.fillText('✦', 16, -9);
                         } else if (it.type === 'mini') {
                             ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
                             ctx.beginPath(); ctx.arc(0, 2, 18, 0, Math.PI * 2); ctx.fill();
