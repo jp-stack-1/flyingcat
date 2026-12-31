@@ -58,6 +58,30 @@
         .event-banner-anim {
             animation: bannerPop 1.8s ease-out forwards;
         }
+        /* Ko-fi 후원 버튼 스타일 */
+        .kofi-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ffdd57 0%, #ffb347 100%);
+            color: #4a2e00;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 3px 10px rgba(255, 179, 71, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .kofi-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 14px rgba(255, 179, 71, 0.5);
+        }
+        .kofi-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
     </style>
 </head>
 <body class="bg-gradient-to-b from-pink-100 via-sky-100 to-amber-50 h-[100dvh] overflow-hidden p-0 sm:p-3 flex flex-col items-center justify-center text-slate-800">
@@ -139,6 +163,11 @@
             <!-- Upper-Center Event Banner Layer -->
             <div id="banner-layer" class="absolute top-[24%] left-0 right-0 pointer-events-none z-20"></div>
 
+            <!-- Top-right Floating Mini Ko-fi Icon -->
+            <a id="kofiFloatBtn" href="https://ko-fi.com/jeanp48511" target="_blank" rel="noopener noreferrer" aria-label="Ko-fi" title="☕ Ko-fi" class="game-btn absolute top-11 right-3 z-20 w-9 h-9 rounded-full bg-white/75 hover:bg-amber-200/95 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-base">
+                ☕
+            </a>
+
             <!-- Start Screen Overlay (2-Line Title + Skin Selector) -->
             <div id="start-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-4 z-20 pointer-events-none">
                 <div class="bg-white/92 backdrop-blur-md rounded-3xl px-5 py-5 w-[320px] sm:w-[340px] max-w-[92%] max-h-[85%] overflow-y-auto border-4 border-white shadow-2xl text-center float-slow pointer-events-auto">
@@ -207,6 +236,9 @@
                             <div class="text-[10px] font-bold text-sky-700 mb-1 px-0.5">자동 복사가 차단되어 직접 복사할 수 있도록 표시했어요 (Ctrl+C / 길게 눌러 복사)</div>
                             <textarea id="share-fallback-text" readonly rows="2" class="w-full text-[11px] font-bold text-slate-700 bg-white border border-sky-200 rounded-xl p-2 resize-none outline-none focus:ring-2 focus:ring-sky-300"></textarea>
                         </div>
+                        <a id="kofiLink" href="https://ko-fi.com/jeanp48511" target="_blank" rel="noopener noreferrer" class="kofi-btn">
+                            ☕ 고양이에게 간식 사주기 (Ko-fi)
+                        </a>
                         <button id="restart-btn" type="button" class="game-btn w-full py-3 bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-cute text-xl rounded-2xl shadow-lg shadow-pink-400/30">
                             다시 날아보기 🐾
                         </button>
@@ -666,6 +698,7 @@
                         labelScore: '점수', labelBest: '최고', labelReached: '도달',
                         newBest: '🎉 최고 기록 갱신!',
                         shareBtn: '📋 내 점수 복사하기', shareCopied: '✅ 복사 완료!',
+                        support: '☕ 고양이에게 간식 사주기 (Ko-fi)',
                         restartBtn: '다시 날아보기 🐾',
                         windUp: '↑ 상승 기류', windDown: '↓ 하강 기류',
                         popBounce: '+2 꾹꾹이!', popShieldOn: '보호막 ON!', popShieldSave: '방어 성공!',
@@ -708,6 +741,7 @@
                         labelScore: 'Score', labelBest: 'Best', labelReached: 'Level',
                         newBest: '🎉 New Best Score!',
                         shareBtn: '📋 Copy Score', shareCopied: '✅ Copied!',
+                        support: '☕ Buy the cat a treat (Ko-fi)',
                         restartBtn: 'Fly Again 🐾',
                         windUp: '↑ Updraft', windDown: '↓ Downdraft',
                         popBounce: '+2 Bounce!', popShieldOn: 'Shield ON!', popShieldSave: 'Saved!',
@@ -750,6 +784,7 @@
                         labelScore: 'スコア', labelBest: 'ベスト', labelReached: '到達',
                         newBest: '🎉 ハイスコア更新！',
                         shareBtn: '📋 スコアをコピー', shareCopied: '✅ コピーしました！',
+                        support: '☕ 猫におやつを買う (Ko-fi)',
                         restartBtn: 'もう一回飛ぶ 🐾',
                         windUp: '↑ 上昇気流', windDown: '↓ 下降気流',
                         popBounce: '+2 バウンス！', popShieldOn: 'バリア ON！', popShieldSave: 'ガード成功！',
@@ -792,6 +827,7 @@
                         labelScore: '得分', labelBest: '最高', labelReached: '等级',
                         newBest: '🎉 刷新最高分！',
                         shareBtn: '📋 复制分数', shareCopied: '✅ 已复制！',
+                        support: '☕ 请猫咪吃零食 (Ko-fi)',
                         restartBtn: '再飞一次 🐾',
                         windUp: '↑ 上升气流', windDown: '↓ 下降气流',
                         popBounce: '+2 弹跳！', popShieldOn: '护盾开启！', popShieldSave: '防御成功！',
@@ -899,6 +935,13 @@
                     if (labelReachedEl) labelReachedEl.textContent = dict.labelReached;
                     if (newBestBadge) newBestBadge.textContent = dict.newBest;
                     if (shareBtn && !shareResetTimer) shareBtn.textContent = dict.shareBtn;
+                    const kofiLink = byId('kofiLink');
+                    const kofiFloatBtn = byId('kofiFloatBtn');
+                    if (kofiLink) kofiLink.textContent = dict.support;
+                    if (kofiFloatBtn) {
+                        kofiFloatBtn.title = dict.support;
+                        kofiFloatBtn.setAttribute('aria-label', dict.support);
+                    }
                     if (restartBtn) restartBtn.textContent = dict.restartBtn;
                     renderSkinSelector();
                     updateLevelUI();
