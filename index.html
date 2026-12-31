@@ -1004,13 +1004,74 @@
                     });
                 }
 
+                function isPositionSafeFromPipes(x, y, itemRadius = 18) {
+                    const hMargin = 24;
+                    const vMargin = 22;
+                    for (let i = 0; i < pipes.length; i++) {
+                        const p = pipes[i];
+                        if (x + itemRadius + hMargin > p.x && x - itemRadius - hMargin < p.x + PIPE_WIDTH) {
+                            const safeTop = p.isMoving
+                                ? Math.max(p.topH, p.baseTopH + p.moveAmp) + itemRadius + vMargin
+                                : p.topH + itemRadius + vMargin;
+                            const safeBot = p.isMoving
+                                ? Math.min(p.topH + p.gap, p.baseTopH - p.moveAmp + p.gap) - itemRadius - vMargin
+                                : p.topH + p.gap - itemRadius - vMargin;
+                            if (safeTop < safeBot) {
+                                if (y <= safeTop || y >= safeBot) return false;
+                            } else {
+                                if (y <= p.topH + itemRadius + vMargin || y >= p.topH + p.gap - itemRadius - vMargin) return false;
+                            }
+                        }
+                    }
+                    return true;
+                }
+
+                function getNearestPipeInRange(x, range = 90) {
+                    let nearest = null;
+                    let minDist = Infinity;
+                    for (let i = 0; i < pipes.length; i++) {
+                        const p = pipes[i];
+                        const center = p.x + PIPE_WIDTH * 0.5;
+                        const dist = Math.abs(x - center);
+                        if (dist < range && dist < minDist) {
+                            minDist = dist;
+                            nearest = p;
+                        }
+                    }
+                    return nearest;
+                }
+
                 function spawnItem() {
                     const startX = viewW + 36;
-                    const y = 84 + Math.random() * Math.max(viewH - GROUND_H - 180, 120);
+                    const maxRange = Math.max(viewH - GROUND_H - 180, 120);
+                    let chosenY = null;
+
+                    for (let attempt = 0; attempt < 10; attempt++) {
+                        const candidateY = 84 + Math.random() * maxRange;
+                        if (isPositionSafeFromPipes(startX, candidateY, 18)) {
+                            chosenY = candidateY;
+                            break;
+                        }
+                    }
+
+                    if (chosenY === null) {
+                        const nearest = getNearestPipeInRange(startX, 110);
+                        if (nearest) {
+                            const gapCenter = nearest.topH + nearest.gap * 0.5;
+                            if (isPositionSafeFromPipes(startX, gapCenter, 18)) {
+                                chosenY = gapCenter;
+                            } else {
+                                return;
+                            }
+                        } else {
+                            return;
+                        }
+                    }
+
                     items.push({
                         type: Math.random() < 0.22 ? 'tuna' : 'churu',
                         fromParty: false, x: startX, prevX: startX,
-                        y, prevY: y, baseY: y, r: 16,
+                        y: chosenY, prevY: chosenY, baseY: chosenY, r: 16,
                         speed: LEVEL_CONFIG[currentLevel].speed * 0.92,
                         phase: Math.random() * Math.PI * 2
                     });
@@ -1034,10 +1095,19 @@
                     const centerY = skyH * 0.5 + Math.sin(partyWaveIndex * 0.72) * Math.min(skyH * 0.22, 110);
                     const startX = viewW + 36;
                     [-42, 0, 42].forEach((dy, idx) => {
-                        const y = Math.max(70, Math.min(skyH - 64, centerY + dy));
+                        const x = startX + idx * 14;
+                        let y = Math.max(70, Math.min(skyH - 64, centerY + dy));
+                        if (!isPositionSafeFromPipes(x, y, 18)) {
+                            const nearest = getNearestPipeInRange(x, 120);
+                            if (nearest) {
+                                y = nearest.topH + nearest.gap * 0.5;
+                            } else {
+                                return;
+                            }
+                        }
                         items.push({
                             type: 'churu', fromParty: true,
-                            x: startX + idx * 14, prevX: startX + idx * 14,
+                            x, prevX: x,
                             y, prevY: y, baseY: y, r: 16,
                             speed: LEVEL_CONFIG[currentLevel].speed * 1.12,
                             phase: partyWaveIndex * 0.6 + idx * 0.5
@@ -1356,6 +1426,19 @@
                         const it = items[i];
                         it.x -= it.speed * speedMult * dt;
                         it.y = it.baseY + Math.sin(worldTime * 4.2 + it.phase) * (it.fromParty ? 8 : 14);
+                        // 이동 중인 파이프가 기존 아이템과 겹치려 할 때 통로 중앙으로 부드럽게 유도
+                        for (let j = 0; j < pipes.length; j++) {
+                            const p = pipes[j];
+                            if (it.x + it.r + 12 > p.x && it.x - it.r - 12 < p.x + PIPE_WIDTH) {
+                                const minSafeY = p.topH + it.r + 18;
+                                const maxSafeY = p.topH + p.gap - it.r - 18;
+                                if (it.y < minSafeY || it.y > maxSafeY) {
+                                    const targetY = p.topH + p.gap * 0.5;
+                                    it.baseY += (targetY - it.baseY) * Math.min(1, dt * 10);
+                                    it.y = Math.max(minSafeY, Math.min(maxSafeY, it.y + (targetY - it.y) * Math.min(1, dt * 12)));
+                                }
+                            }
+                        }
                         if (Math.hypot(cat.x - it.x, cat.y - it.y) < hitRx + it.r + 4) {
                             if (it.type === 'churu') {
                                 if (it.fromParty || partyTimer > 0) {
